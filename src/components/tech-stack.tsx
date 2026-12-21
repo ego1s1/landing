@@ -12,7 +12,6 @@ const sections = [
       { name: "ARM Assembly", icon: "", color: "#ff9e64", url: "https://developer.arm.com/documentation/dui0473/m/overview-of-arm-assembly-language" },
       { name: "SPI / I2C / CAN", icon: "󰒋", color: "#9ece6a", url: "https://www.can-cia.org/" },
       { name: "RTOS & Linux", icon: "", color: "#ff9e64", url: "https://www.freertos.org/" },
-      { name: "GDB & Debug", icon: "", color: "#bb9af7", url: "https://www.sourceware.org/gdb/" },
     ],
   },
   {
@@ -27,6 +26,8 @@ const sections = [
       { name: "OOPs", icon: "", color: "#e0af68", url: "https://en.wikipedia.org/wiki/Object-oriented_programming" },
       { name: "JavaScript", icon: "", color: "#ff9e64", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript" },
       { name: "HTML/CSS", icon: "", color: "#bb9af7", url: "https://developer.mozilla.org/en-US/docs/Web" },
+      { name: "Zig", icon: "", color: "#f7a41d", url: "https://ziglang.org/" },
+      { name: "Rust", icon: "", color: "#dea584", url: "https://www.rust-lang.org/" },
     ],
   },
   {
@@ -66,24 +67,24 @@ export function TechStack() {
     >
       {/* header — single line, no clutter */}
       <div className="bg-[var(--th-surface)] border-b border-[var(--th-border-subtle)]/12 px-3 py-2 flex items-center justify-between">
-        <span className="flex items-center gap-2 text-[9px] tracking-wide">
-          <span className="bg-[var(--th-green)] text-[var(--th-bg)] px-1 py-0.5 font-bold leading-none">STACK</span>
+        <span className="flex items-center gap-2 text-[11px] tracking-wide">
+          <span className="bg-[var(--th-green)] text-[var(--th-bg)] px-1.5 py-1 font-bold leading-none">STACK</span>
           <span className="text-[var(--th-text-dim)] hidden sm:inline">ls -- {totalEntries} entries</span>
         </span>
-        <span className="text-[9px] text-[var(--th-text-dim)]/60 hidden sm:inline">hover • click → docs</span>
+        <span className="text-[10px] text-[var(--th-text-dim)]/60 hidden sm:inline">hover • click → docs</span>
       </div>
 
-      <div className="p-3 sm:p-4 space-y-4">
+      <div className="space-y-4 p-3 sm:p-4">
         {sections.map((section) => (
           <div key={section.title} className="space-y-2">
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-bold tracking-[0.14em] text-[var(--th-cyan)]/90">{section.title}</span>
+              <span className="text-[12px] font-bold tracking-[0.14em] text-[var(--th-cyan)]/90">{section.title}</span>
               <span className="h-px flex-1 bg-[var(--th-border-subtle)]/15 hidden sm:block" />
-              <span className="text-[9px] text-[var(--th-text-dim)]/50 hidden sm:inline truncate">{section.prompt}</span>
+              <span className="text-[10px] text-[var(--th-text-dim)]/50 hidden sm:inline truncate">{section.prompt}</span>
             </div>
 
-            {/* icon + label — uses full horizontal space, no blank gap */}
-            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2">
+            {/* Flowing chips: uniform height at every width, no ragged grid rows */}
+            <div className="flex flex-wrap gap-2">
               {section.items.map((item) => (
                 <a
                   key={item.name}
@@ -92,16 +93,12 @@ export function TechStack() {
                   rel="noopener noreferrer"
                   aria-label={item.name}
                   title={`${item.name} → ${item.url}`}
-                  className="group flex flex-col items-center justify-center gap-1.5 p-2.5 sm:p-3 bg-[var(--th-surface)] hover:bg-[var(--th-surface-alt)] border border-[var(--th-border-subtle)]/20 hover:border-[var(--th-cyan)]/40 rounded-[5px] transition-all hover:-translate-y-px hover:shadow-[0_6px_14px_rgba(0,0,0,0.18)] min-h-[63px] sm:min-h-[68px]"
+                  className="group inline-flex items-center gap-2 rounded-[5px] border border-[var(--th-border-subtle)]/20 bg-[var(--th-surface)] px-2.5 py-2 transition-colors hover:border-[var(--th-cyan)]/40 hover:bg-[var(--th-surface-alt)]"
                 >
-                  <span
-                    className="text-[17px] sm:text-[18px] leading-none transition-transform group-hover:scale-110 group-active:scale-95 shrink-0"
-                    style={{ color: item.color }}
-                    aria-hidden
-                  >
+                  <span className="text-[19px] leading-none shrink-0" style={{ color: item.color }} aria-hidden>
                     {item.icon}
                   </span>
-                  <span className="text-[9px] sm:text-[10px] font-medium leading-tight text-center text-[var(--th-text)] group-hover:text-[var(--th-cyan)] line-clamp-2 w-full">
+                  <span className="text-[13px] font-medium leading-none text-[var(--th-text)] group-hover:text-[var(--th-cyan)]">
                     {item.name}
                   </span>
                 </a>
@@ -109,12 +106,6 @@ export function TechStack() {
             </div>
           </div>
         ))}
-      </div>
-
-      <div className="bg-[var(--th-surface)]/60 px-3 py-1.5 flex items-center justify-between text-[9px] text-[var(--th-text-dim)]/60 border-t border-[var(--th-border-subtle)]/10">
-        <span className="hidden sm:inline">{totalEntries} entries</span>
-        <span className="sm:hidden">{totalEntries} entries</span>
-        <span className="text-[var(--th-text-dim)]/40 hidden sm:inline">∷ ls</span>
       </div>
     </Card>
   );

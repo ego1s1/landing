@@ -74,20 +74,20 @@ export default function Home() {
             />
           </section>
 
-          <section id="about" className="w-full scroll-mt-20 sm:scroll-mt-28">
-            <AboutMeSection />
-          </section>
-
-          <section id="experience" className="w-full scroll-mt-20 sm:scroll-mt-28">
-            <WorkExperienceSection />
-          </section>
-
           <section id="stack" className="w-full scroll-mt-20 sm:scroll-mt-28">
             <TechStack />
           </section>
 
           <section id="projects" className="w-full scroll-mt-20 sm:scroll-mt-28">
             <ProjectShowcase />
+          </section>
+
+          <section id="about" className="w-full scroll-mt-20 sm:scroll-mt-28">
+            <AboutMeSection />
+          </section>
+
+          <section id="experience" className="w-full scroll-mt-20 sm:scroll-mt-28">
+            <WorkExperienceSection />
           </section>
 
           <Suspense fallback={<SteamWindowSkeleton />}>

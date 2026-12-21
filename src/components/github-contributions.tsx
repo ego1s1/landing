@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { SITE_CONFIG } from "@/lib/site";
 import { GH_CACHE_TTL_MS, GH_CACHE_STALE_MS, GH_CONTRIB_WEEKS, GH_CONTRIB_DAYS } from "@/lib/constants";
 import type { ContributionsData, ContributionDay } from "@/lib/github";
+import { generateMockContributionDays } from "@/lib/contributions-mock";
 
 const CACHE_KEY = `gh-contribs-${SITE_CONFIG.githubUsername}`;
 
@@ -25,21 +26,7 @@ function levelClass(level: number): string {
   }
 }
 
-// Fallback mock — last N weeks (compact, cozy)
-function generateMock(): ContributionDay[] {
-  const days: ContributionDay[] = [];
-  const today = new Date();
-  for (let i = GH_CONTRIB_DAYS - 1; i >= 0; i--) {
-    const d = new Date(today);
-    d.setDate(today.getDate() - i);
-    // pseudo-random but deterministic by date for stable mock
-    const seed = d.getDate() + d.getMonth() * 3;
-    const count = seed % 7 === 0 ? 5 : seed % 5 === 0 ? 3 : seed % 3 === 0 ? 1 : 0;
-    const level = count === 0 ? 0 : count >= 5 ? 4 : count >= 3 ? 3 : 2;
-    days.push({ date: d.toISOString().slice(0, 10), count, level });
-  }
-  return days;
-}
+// Fallback mock lives in lib/contributions-mock, shared with the server.
 
 // The client only reads `contributions` and derives the label from the
 // displayed days, so the payload guard checks nothing else. That keeps
@@ -86,11 +73,11 @@ function isGhCacheEntry(value: unknown): value is GhCacheEntry {
 export function GitHubContributionsSkeleton() {
   return (
     <div className="flex flex-col h-full overflow-hidden">
-      <div className="flex items-center justify-between px-1.5 py-1 text-[10px] font-mono shrink-0">
-        <span className="flex items-center gap-1 text-[var(--th-text)] font-semibold truncate">
+      <div className="flex items-end justify-between px-1.5 py-1.5 font-mono shrink-0">
+        <span className="flex items-baseline gap-1.5">
           <span className="text-[var(--th-green)] text-[11px]">▣</span>
-          <span className="truncate bg-[var(--th-surface-alt)] rounded h-3 w-24 animate-pulse" aria-hidden />
-          <span className="hidden sm:inline text-[var(--th-text-dim)] font-normal">· 1y</span>
+          <span className="h-[19px] w-14 rounded bg-[var(--th-surface-alt)] animate-pulse" aria-hidden />
+          <span className="h-3 w-24 rounded bg-[var(--th-surface-alt)] animate-pulse" aria-hidden />
         </span>
         <span className="text-[9px] text-[var(--th-text-dim)] shrink-0 ml-2">@{SITE_CONFIG.githubUsername} ↗</span>
       </div>
@@ -170,7 +157,7 @@ export function GitHubContributions({ initialData }: { initialData?: Contributio
       }
     } catch {
       // Fallback: keep SSR data if we have it, else mock for offline / API down
-      setDays((prev) => (prev?.length ? prev : generateMock()));
+      setDays((prev) => (prev?.length ? prev : generateMockContributionDays()));
     } finally {
       setLoading(false);
     }
@@ -209,16 +196,17 @@ export function GitHubContributions({ initialData }: { initialData?: Contributio
   // the full payload (365/366 days), while the grid only renders the last
   // GH_CONTRIB_WEEKS weeks — derive the count from the displayed days.
   const displayedTotal = days ? days.reduce((acc, d) => acc + d.count, 0) : null;
-  const totalLabel = displayedTotal !== null ? `${Math.min(displayedTotal, 99999).toLocaleString()} contributions` : "—";
+  const totalValue = displayedTotal !== null ? Math.min(displayedTotal, 99999).toLocaleString() : "—";
 
   return (
     <div className="flex flex-col h-full overflow-hidden">
       {/* Header — compact */}
-      <div className="flex items-center justify-between px-1.5 py-1 text-[10px] font-mono shrink-0">
-        <span className="flex items-center gap-1 text-[var(--th-text)] font-semibold truncate">
-          <span className="text-[var(--th-green)] text-[11px]">▣</span>
-          <span className="truncate">{totalLabel}</span>
-          <span className="hidden sm:inline text-[var(--th-text-dim)] font-normal">· 1y</span>
+      <div className="flex items-end justify-between px-1.5 py-1.5 font-mono shrink-0">
+        <span className="flex items-baseline gap-1.5 min-w-0">
+          <span className="shrink-0 text-[var(--th-green)] text-[11px]">▣</span>
+          <span className="shrink-0 text-[19px] leading-none font-bold tabular-nums text-[var(--th-green)]">{totalValue}</span>
+          <span className="shrink-0 text-[11px] font-semibold text-[var(--th-text)]">contributions</span>
+          <span className="hidden text-[10px] text-[var(--th-text-dim)] sm:inline">· 1y</span>
         </span>
         <a
           href={SITE_CONFIG.github}

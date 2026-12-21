@@ -7,10 +7,10 @@ import { WINDOW_ID_REGEX, WINDOW_MAX_CLOSED } from "@/lib/constants";
 // Closed set of window ids, one per live WindowShell/Card call site.
 export const WINDOW_IDS = [
   "hero",
-  "about",
-  "experience",
   "stack",
   "projects",
+  "about",
+  "experience",
   "steam",
   "about-site",
   "badapple",

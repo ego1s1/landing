@@ -11,7 +11,7 @@ import { WindowShell } from "@/components/ui/window-shell";
 import type { ReactNode } from "react";
 
 const SYSTEM_INFO = [
-  { label: "OS:", labelClass: "text-[var(--th-yellow)]", value: "Arch Linux / macOS", valueClass: "text-[var(--th-text)]" },
+  { label: "OS:", labelClass: "text-[var(--th-yellow)]", value: "macOS", valueClass: "text-[var(--th-text)]" },
   { label: "DEVICE:", labelClass: "text-[var(--th-purple)]", value: "Apple MacBook Air M2", valueClass: "text-[var(--th-text)]" },
   { label: "HOST:", labelClass: "text-[var(--th-green)]", value: "MIT Manipal ECE '27, CGPA 7.45", valueClass: "text-[var(--th-text)]" },
   { label: "ROLE:", labelClass: "text-[var(--th-cyan)]", value: "Upcoming Software Engineer Intern @ Honeywell Aerospace", valueClass: "text-[var(--th-green)] font-semibold" },
