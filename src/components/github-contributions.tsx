@@ -140,24 +140,38 @@ export function GitHubContributions({ initialData }: { initialData?: Contributio
       // ignore cache parse errors
     }
 
-    // 2. Fetch fresh via same-origin proxy (CDN cached 6h, never hits upstream directly)
-    try {
-      const res = await fetch(`/api/contributions`, {
-        headers: { Accept: "application/json" },
-        signal: AbortSignal.timeout(5000),
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data: unknown = await res.json();
-      if (!hasContributions(data) || !data.contributions.length) throw new Error("empty");
+    // 2. Fetch fresh via same-origin proxy (CDN cached 6h). If the proxy
+    // fails (its serverless egress can be rejected upstream), fall back to
+    // fetching the public upstream directly from the browser — the CSP
+    // connect-src already allows that origin.
+    const applyData = (data: unknown): boolean => {
+      if (!hasContributions(data) || !data.contributions.length) return false;
       setDays(data.contributions.slice(-GH_CONTRIB_DAYS));
       try {
         localStorage.setItem(CACHE_KEY, JSON.stringify({ data, ts: Date.now() }));
       } catch {
         // QuotaExceededError — ignore, cache is best-effort
       }
+      return true;
+    };
+    try {
+      const res = await fetch(`/api/contributions`, {
+        headers: { Accept: "application/json" },
+        signal: AbortSignal.timeout(5000),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!applyData(await res.json())) throw new Error("empty");
     } catch {
-      // Fallback: keep SSR data if we have it, else mock for offline / API down
-      setDays((prev) => (prev?.length ? prev : generateMockContributionDays()));
+      try {
+        const res = await fetch(`https://github-contributions-api.jogruber.de/v4/${SITE_CONFIG.githubUsername}?y=last`, {
+          headers: { Accept: "application/json" },
+          signal: AbortSignal.timeout(8000),
+        });
+        if (!res.ok || !applyData(await res.json())) throw new Error("direct fetch failed");
+      } catch {
+        // Fallback: keep SSR data if we have it, else mock for offline / API down
+        setDays((prev) => (prev?.length ? prev : generateMockContributionDays()));
+      }
     } finally {
       setLoading(false);
     }

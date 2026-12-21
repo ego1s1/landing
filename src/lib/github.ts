@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { SITE_CONFIG } from "@/lib/site";
 import { GH_REVALIDATE_SECONDS } from "@/lib/constants";
-import { generateMockContributionDays } from "@/lib/contributions-mock";
 import { fetchJson } from "@/lib/server/http";
 
 // Shared types + fetcher for Vercel Data Cache / ISR.
@@ -28,11 +27,6 @@ export type ContributionsData = {
   contributions: ContributionDay[];
 };
 
-export function generateMockContributions(): ContributionsData {
-  const contributions = generateMockContributionDays();
-  return { total: contributions.reduce((a, d) => a + d.count, 0), contributions };
-}
-
 /**
  * Server-only fetch with Vercel Data Cache. Returns validated + capped data
  * or null on failure (caller should fallback to mock/placeholder).
@@ -40,11 +34,11 @@ export function generateMockContributions(): ContributionsData {
  */
 export async function getContributions(): Promise<ContributionsData | null> {
   const username = SITE_CONFIG.githubUsername;
-  const json = await fetchJson(`https://github-contributions-api.jogruber.de/v4/${username}?y=last`, {
-    timeoutMs: 5000,
-    // Vercel Data Cache — globally cached 6h, no per-request upstream hit
-    revalidateSeconds: GH_REVALIDATE_SECONDS,
-  });
+  const url = `https://github-contributions-api.jogruber.de/v4/${username}?y=last`;
+  const options = { timeoutMs: 8000, revalidateSeconds: GH_REVALIDATE_SECONDS };
+  // One retry: the upstream intermittently rejects serverless egress, and a
+  // second attempt right after often lands on a healthy edge.
+  const json = (await fetchJson(url, options)) ?? (await fetchJson(url, options));
   const parsed = ContributionsResponseSchema.safeParse(json);
   if (!parsed.success) return null;
 

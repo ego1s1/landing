@@ -215,13 +215,13 @@ function FavouriteCard({ game }: { game: SteamGame }) {
 
 function RecentGameCard({ game }: { game: SteamGame }) {
   return (
-    <div className="flex items-stretch gap-3 bg-[var(--th-bg)] p-3">
+    <div className="flex min-w-0 items-stretch gap-3 overflow-hidden bg-[var(--th-bg)] p-3">
       {/* eslint-disable-next-line @next/next/no-img-element -- Steam CDN capsule, arbitrary appids */}
       <img
         src={game.capsuleUrl}
         alt=""
         loading="lazy"
-        className="aspect-[460/215] w-[128px] shrink-0 self-center rounded-[3px] border border-[var(--th-border-subtle)]/30 object-cover bg-[var(--th-surface-alt)] sm:w-[142px]"
+        className="aspect-[460/215] w-[104px] shrink-0 self-center rounded-[3px] border border-[var(--th-border-subtle)]/30 object-cover bg-[var(--th-surface-alt)] sm:w-[128px]"
       />
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="min-w-0">
@@ -311,7 +311,7 @@ export async function SteamWindowServer() {
           <>
             {data.profile && <SteamProfileStrip profile={data.profile} topGames={data.topGames} gamesOwned={data.gamesOwned} />}
             {data.favourite && <FavouriteCard game={data.favourite} />}
-            <div className="grid gap-px bg-[var(--th-border-subtle)]/15 sm:grid-cols-2">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-px bg-[var(--th-border-subtle)]/15 sm:grid-cols-2">
               {data.games.map((game) => (
                 <RecentGameCard key={game.appid} game={game} />
               ))}
