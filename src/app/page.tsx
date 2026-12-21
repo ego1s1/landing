@@ -13,7 +13,12 @@ import { WindowProvider } from "@/components/window-context";
 import { LeftDock } from "@/components/left-dock";
 import { ThemeProvider } from "@/components/theme-context";
 import { ThemeSwitcher } from "@/components/theme-switcher";
-import { BadAppleWindow } from "@/components/bad-apple-window";
+import dynamic from "next/dynamic";
+
+const BadAppleWindow = dynamic(
+  () => import("@/components/bad-apple-window").then((m) => ({ default: m.BadAppleWindow })),
+  { loading: () => <div className="min-h-[240px] w-full" aria-hidden /> },
+);
 import { SITE_CONFIG } from "@/lib/site";
 import { Suspense } from "react";
 import { GitHubContributionsServer } from "@/components/github-contributions-server";

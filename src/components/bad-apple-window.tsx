@@ -57,8 +57,14 @@ export function BadAppleWindow({ className }: { className?: string }) {
   // Before registration, defaultMinimized true => treat as minimized
   const isMinimized = state ? state.isMinimized : true;
 
-  // Fetch & decompress — cached by browser/Vercel edge
+  // Fetch & decompress lazily on first expand — 2.2MB of frames (plus the
+  // audio) should not compete with first paint while the window sits
+  // minimized below the fold. Cached by browser/Vercel edge afterwards.
+  const framesRequestedRef = useRef(false);
+  const framesLoadedRef = useRef(false);
   useEffect(() => {
+    if (isMinimized || isClosed || framesRequestedRef.current) return;
+    framesRequestedRef.current = true;
     let cancelled = false;
     fetch("/bad_apple/framesData.lz")
       .then((r) => {
@@ -72,6 +78,7 @@ export function BadAppleWindow({ className }: { className?: string }) {
         const parsed: unknown = JSON.parse(decompressed);
         if (!isStringArray(parsed) || parsed.length === 0) throw new Error("empty frames");
         // Normalize the literal "\\n" separators once at load instead of rebuilding every frame.
+        framesLoadedRef.current = true;
         setFrames(parsed.map((frame) => frame.replace(/\\n/g, "\n")));
       })
       .catch((e) => {
@@ -79,8 +86,10 @@ export function BadAppleWindow({ className }: { className?: string }) {
       });
     return () => {
       cancelled = true;
+      // A minimize mid-load cancels this run; allow a retry on next expand.
+      if (!framesLoadedRef.current) framesRequestedRef.current = false;
     };
-  }, []);
+  }, [isMinimized, isClosed]);
 
   // Responsive sizing for the square viewport. Font size fits the frame's
   // measured character grid into both dimensions, so every line renders and
@@ -361,7 +370,7 @@ export function BadAppleWindow({ className }: { className?: string }) {
               className="absolute inset-0 w-full h-full bg-transparent border-0 cursor-pointer"
               aria-label={playing ? "Pause" : "Play"}
             />
-            <audio ref={audioRef} preload="auto" className="hidden">
+            <audio ref={audioRef} preload="none" className="hidden">
               <source src="/bad_apple/bad_apple.mp3" type="audio/mpeg" />
             </audio>
 
