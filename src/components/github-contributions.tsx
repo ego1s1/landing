@@ -205,11 +205,12 @@ export function GitHubContributions({ initialData }: { initialData?: Contributio
           <div className="flex gap-1 w-max">
             {weeks.map((week, wi) => (
               <div key={wi} className="flex flex-col gap-1 shrink-0">
-                {week.map((day) => (
+                {week.map((day, di) => (
                   <div
                     key={day.date}
                     title={`${day.count} on ${day.date}`}
-                    className={`size-2 rounded-[1px] shrink-0 ${levelClass(day.level)} transition-colors`}
+                    style={{ animationDelay: `${wi * 18 + di * 6}ms` }}
+                    className={`contrib-cell size-2 rounded-[1px] shrink-0 ${levelClass(day.level)} transition-colors`}
                   />
                 ))}
                 {week.length < 7 &&
