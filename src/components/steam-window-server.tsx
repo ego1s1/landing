@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Gamepad2 } from "lucide-react";
 import { WindowShell } from "@/components/ui/window-shell";
 import { getSteamData, type SteamGame, type SteamProfile, type SteamTopGame } from "@/lib/steam";
@@ -52,11 +53,12 @@ function SteamProfileStrip({
       <div className="flex min-w-0 flex-1 items-center gap-3.5">
         <span className="relative shrink-0">
           <span className="block rounded-full bg-[var(--th-accent)] p-[3px]">
-            {/* eslint-disable-next-line @next/next/no-img-element -- site avatar */}
-            <img
+            <Image
               src="/avatar.jpeg"
               alt=""
-              loading="lazy"
+              width={144}
+              height={144}
+              sizes="64px"
               className="size-16 rounded-full border-2 border-[var(--th-surface)] object-cover bg-[var(--th-surface-alt)]"
             />
           </span>
