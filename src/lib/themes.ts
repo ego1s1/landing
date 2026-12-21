@@ -24,7 +24,10 @@ export interface Theme {
   wallpaper?: string; // public path, e.g. /wallpapers/gruvbox.jpg
 }
 
-export const THEMES: Theme[] = [
+export const DEFAULT_THEME_ID = "everforest";
+
+// Non-empty tuple: THEMES[0] and the default theme stay total, no `!` at call sites.
+export const THEMES: [Theme, ...Theme[]] = [
   {
     id: "tokyonight",
     name: "Tokyo Night",
@@ -257,4 +260,8 @@ export const THEMES: Theme[] = [
   },
 ];
 
-export const DEFAULT_THEME_ID = "everforest";
+export function findTheme(id: string | null | undefined): Theme | undefined {
+  return id ? THEMES.find((t) => t.id === id) : undefined;
+}
+
+export const DEFAULT_THEME: Theme = findTheme(DEFAULT_THEME_ID) ?? THEMES[0];

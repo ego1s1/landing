@@ -2,9 +2,16 @@
 
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useWindowContext } from "@/components/window-context";
+import { useTheme } from "@/components/theme-context";
 import { SITE_CONFIG } from "@/lib/site";
 import LZString from "lz-string";
 import { WindowShell } from "@/components/ui/window-shell";
+
+const FRAME_DURATION_MS = 1000 / 30;
+
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === "string");
+}
 
 export function BadAppleSkeleton() {
   return (
@@ -26,6 +33,7 @@ export function BadAppleSkeleton() {
 
 export function BadAppleWindow({ className }: { className?: string }) {
   const windowCtx = useWindowContext();
+  const { theme } = useTheme();
   const [frames, setFrames] = useState<string[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -38,9 +46,7 @@ export function BadAppleWindow({ className }: { className?: string }) {
   const startTimeRef = useRef<number>(0);
   const playingRef = useRef(false);
   const prevMinimizedRef = useRef(true);
-
-  const fps = 30;
-  const frameDuration = 1000 / fps;
+  const lastFrameRef = useRef(-1);
 
   useEffect(() => {
     playingRef.current = playing;
@@ -63,28 +69,46 @@ export function BadAppleWindow({ className }: { className?: string }) {
         if (cancelled) return;
         const decompressed = LZString.decompressFromBase64(data);
         if (!decompressed) throw new Error("decompress failed");
-        const parsed = JSON.parse(decompressed) as string[];
-        if (!Array.isArray(parsed) || parsed.length === 0) throw new Error("empty frames");
-        setFrames(parsed);
+        const parsed: unknown = JSON.parse(decompressed);
+        if (!isStringArray(parsed) || parsed.length === 0) throw new Error("empty frames");
+        // Normalize the literal "\\n" separators once at load instead of rebuilding every frame.
+        setFrames(parsed.map((frame) => frame.replace(/\\n/g, "\n")));
       })
       .catch((e) => {
-        if (!cancelled) setLoadError((e as Error).message);
+        if (!cancelled) setLoadError(e instanceof Error ? e.message : String(e));
       });
     return () => {
       cancelled = true;
     };
   }, []);
 
-  // Responsive sizing — 100 cols × 41 rows
+  // Responsive sizing for the square viewport. Font size fits the frame's
+  // measured character grid into both dimensions, so every line renders and
+  // nothing clips, at any component width.
   useEffect(() => {
     if (isMinimized || isClosed) return;
     const el = outRef.current;
     const container = viewportRef.current;
     if (!el || !container) return;
     const adjust = () => {
-      if (!el || !container) return;
-      const w = Math.min(container.clientWidth - 16, 640);
-      const size = Math.max(3.0, Math.min(5.8, w / 100));
+      if (!el || !container || !frames?.length) return;
+      const frameLines = frames[0].split("\n");
+      const rows = frameLines.length;
+      const cols = Math.max(...frameLines.map((l) => l.length));
+      // Width of one monospace glyph as a fraction of the font size,
+      // measured in the element's actual font so the art keeps its true
+      // aspect (cols × charRatio wide by rows tall).
+      const measureCtx = document.createElement("canvas").getContext("2d");
+      let charRatio = 0.6;
+      if (measureCtx) {
+        measureCtx.font = `10px ${getComputedStyle(el).fontFamily}`;
+        charRatio = measureCtx.measureText("MMMMMMMMMM").width / 100;
+      }
+      const availW = container.clientWidth - 24;
+      const availH = container.clientHeight - 24;
+      // Fit inside both dimensions at the natural aspect. No stretching:
+      // the frame block centers in the square at its real proportions.
+      const size = Math.max(2, Math.min(availW / (cols * charRatio), availH / rows));
       el.style.fontSize = size + "px";
       el.style.lineHeight = "1";
       el.style.letterSpacing = "0";
@@ -92,22 +116,51 @@ export function BadAppleWindow({ className }: { className?: string }) {
     adjust();
     const ro = new ResizeObserver(adjust);
     ro.observe(container);
-    window.addEventListener("resize", adjust);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener("resize", adjust);
-    };
+    return () => ro.disconnect();
   }, [isMinimized, isClosed, frames]);
+
+  // Scroll parallax for the clipped wallpaper: keep the glyph background
+  // sized to the viewport and offset by the component's own position, so
+  // the photo stays fixed behind the text while the window moves over it.
+  // background-attachment: fixed alone is unreliable with background-clip:
+  // text across browsers, hence the manual position.
+  useEffect(() => {
+    if (!theme.wallpaper || isMinimized || isClosed) return;
+    let raf = 0;
+    const update = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const el = outRef.current;
+        const vp = viewportRef.current;
+        if (!el || !vp) return;
+        const rect = vp.getBoundingClientRect();
+        el.style.backgroundSize = `${window.innerWidth}px ${window.innerHeight}px`;
+        el.style.backgroundPosition = `${-rect.left}px ${-rect.top}px`;
+      });
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [theme.wallpaper, isMinimized, isClosed]);
 
   const renderAt = useCallback(
     (elapsed: number) => {
       if (!frames || !outRef.current) return;
-      const idx = Math.min(Math.floor(elapsed / frameDuration), frames.length - 1);
+      const idx = Math.min(Math.floor(elapsed / FRAME_DURATION_MS), frames.length - 1);
+      // rAF fires at display rate (60/120Hz) but frames advance at 30fps.
+      // Skipping repeat indices avoids a React re-render and text rebuild per tick.
+      if (idx === lastFrameRef.current) return;
+      lastFrameRef.current = idx;
       const pct = frames.length ? (idx / (frames.length - 1)) * 100 : 0;
       setProgress(pct);
-      outRef.current.textContent = frames[idx].replace(/\\n/g, "\n");
+      outRef.current.textContent = frames[idx];
     },
-    [frames, frameDuration]
+    [frames]
   );
 
   const start = useCallback(() => {
@@ -120,7 +173,7 @@ export function BadAppleWindow({ className }: { className?: string }) {
       const elapsed = performance.now() - startTimeRef.current;
       const t = audioEl && !audioEl.paused && audioEl.currentTime ? audioEl.currentTime * 1000 : elapsed;
       renderAt(t);
-      if (t < frames.length * frameDuration - 16) {
+      if (t < frames.length * FRAME_DURATION_MS - 16) {
         rafRef.current = requestAnimationFrame(tick);
       } else {
         setPlaying(false);
@@ -130,7 +183,7 @@ export function BadAppleWindow({ className }: { className?: string }) {
     cancelAnimationFrame(rafRef.current);
     rafRef.current = requestAnimationFrame(tick);
     if (audio) audio.play().catch(() => {});
-  }, [frames, frameDuration, renderAt]);
+  }, [frames, renderAt]);
 
   const pause = useCallback(() => {
     setPlaying(false);
@@ -238,23 +291,23 @@ export function BadAppleWindow({ className }: { className?: string }) {
         )
       }
       minimizedHint={null}
-      className={className}
+      className={`bg-transparent ${className ?? ""}`}
       headerClassName="px-2.5 py-1.5"
       contentClassName="!p-0"
-      expandedMaxHeight="max-h-[760px]"
+      expandedMaxHeight="max-h-[1000px]"
       onCloseExtra={pause}
       onMinimizeExtra={pause}
     >
-      <div className="bg-[var(--th-bg)] transition-colors duration-400">
+      <div className="transition-colors duration-400">
         {!frames && !loadError ? (
-          <div className="flex flex-col items-center justify-center min-h-[240px] sm:min-h-[350px] p-6 bg-[var(--th-bg)]">
+          <div className="flex aspect-square w-full flex-col items-center justify-center p-6">
             <div className="flex flex-col items-center gap-3">
               <span className="size-1.5 rounded-full bg-[var(--th-cyan)]/50 animate-pulse" />
               <span className="text-[9px] tracking-[0.2em] text-[var(--th-text-dim)]/50">∷</span>
             </div>
           </div>
         ) : loadError ? (
-          <div className="flex flex-col items-center justify-center min-h-[240px] sm:min-h-[350px] p-6 text-center gap-2 bg-[var(--th-bg)]">
+          <div className="flex aspect-square w-full flex-col items-center justify-center p-6 text-center gap-2">
             <span className="text-[var(--th-red)] text-[10px] font-bold">∷ error</span>
             <span className="text-[var(--th-text-dim)] text-[9px] font-mono break-all">{loadError}</span>
           </div>
@@ -262,21 +315,36 @@ export function BadAppleWindow({ className }: { className?: string }) {
           <div
             ref={viewportRef}
             tabIndex={0}
-            className="relative group/viewport bg-[var(--th-bg)] flex justify-center items-center overflow-hidden transition-colors duration-400 outline-none"
+            className="relative group/viewport flex aspect-square w-full justify-center items-center overflow-hidden transition-colors duration-400 outline-none"
           >
             <pre
               ref={outRef}
               className="m-0 p-2 sm:p-3 font-mono whitespace-pre text-center overflow-hidden flex justify-center items-center w-full select-none transition-colors duration-400"
-              style={{
-                fontSize: "4px",
-                lineHeight: "1",
-                minHeight: "320px",
-                width: "100%",
-                backgroundColor: "var(--th-bg)",
-                color: "var(--th-cyan)",
-              }}
+              style={
+                theme.wallpaper
+                  ? {
+                      fontSize: "4px",
+                      lineHeight: "1",
+                      width: "100%",
+                      color: "transparent",
+                      backgroundImage: `url(${theme.wallpaper})`,
+                      // Sized and positioned from scroll handlers below so
+                      // the clipped photo stays locked to the viewport
+                      // while the window scrolls over it.
+                      backgroundSize: "100vw 100vh",
+                      backgroundPosition: "center",
+                      WebkitBackgroundClip: "text",
+                      backgroundClip: "text",
+                    }
+                  : {
+                      fontSize: "4px",
+                      lineHeight: "1",
+                      width: "100%",
+                      color: "var(--th-cyan)",
+                    }
+              }
             >
-              {frames?.[0]?.replace(/\\n/g, "\n") ?? ""}
+              {frames?.[0] ?? ""}
             </pre>
 
             {!playing && (

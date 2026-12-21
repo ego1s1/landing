@@ -1,12 +1,12 @@
+import type { CSSProperties } from "react";
 import type { Metadata, Viewport } from "next";
 import { ViewTransitions } from "next-view-transitions";
 import { Analytics } from "@vercel/analytics/next";
 
 import "./globals.css";
 import "./fonts.css";
-import { Footer } from "@/components/footer";
 import { SITE_CONFIG } from "@/lib/site";
-import { THEMES, DEFAULT_THEME_ID } from "@/lib/themes";
+import { THEMES, DEFAULT_THEME_ID, DEFAULT_THEME, findTheme } from "@/lib/themes";
 
 export const metadata: Metadata = {
   title: {
@@ -72,6 +72,26 @@ export const viewport: Viewport = {
 const themeMap = Object.fromEntries(THEMES.map((t) => [t.id, { colors: t.colors, wallpaper: t.wallpaper, name: t.name }]));
 const themeInitScript = `(function(){try{var k='${SITE_CONFIG.themeStorageKey}';var d='${DEFAULT_THEME_ID}';var m=document.cookie.match(/(?:^|; )${SITE_CONFIG.themeStorageKey}=([^;]*)/);var c=m?decodeURIComponent(m[1]):null;var s=localStorage.getItem(k);var i=c||s||d;var t=${JSON.stringify(themeMap)};var e=t[i]||t[d];if(e&&e.colors){var co=e.colors;var r=document.documentElement;r.dataset.theme=i;r.dataset.wallpaper=e.wallpaper||'';r.style.setProperty('--th-bg',co.background);r.style.setProperty('--th-surface',co.surface);r.style.setProperty('--th-surface-alt',co.surfaceAlt);r.style.setProperty('--th-border',co.border);r.style.setProperty('--th-border-subtle',co.borderSubtle);r.style.setProperty('--th-text',co.text);r.style.setProperty('--th-text-muted',co.textMuted);r.style.setProperty('--th-text-dim',co.textDim);r.style.setProperty('--th-accent',co.accent);r.style.setProperty('--th-cyan',co.accentCyan);r.style.setProperty('--th-purple',co.accentPurple);r.style.setProperty('--th-green',co.accentGreen);r.style.setProperty('--th-yellow',co.accentYellow);r.style.setProperty('--th-red',co.accentRed);r.style.setProperty('--th-dot',co.dotGrid);r.style.setProperty('--th-shadow',co.shadow);r.style.setProperty('--th-wallpaper',e.wallpaper?'url('+e.wallpaper+')':'none');var n=document.querySelector('[data-theme-name]');if(n&&e.name)n.textContent=e.name;if(c!==i&&s){document.cookie=k+'='+encodeURIComponent(s)+'; path=/; max-age=31536000; SameSite=Lax';}}catch(e){}})();`;
 
+interface ThemeCssProperties extends CSSProperties {
+  "--th-bg": string;
+  "--th-surface": string;
+  "--th-surface-alt": string;
+  "--th-border": string;
+  "--th-border-subtle": string;
+  "--th-text": string;
+  "--th-text-muted": string;
+  "--th-text-dim": string;
+  "--th-accent": string;
+  "--th-cyan": string;
+  "--th-purple": string;
+  "--th-green": string;
+  "--th-yellow": string;
+  "--th-red": string;
+  "--th-dot": string;
+  "--th-shadow": string;
+  "--th-wallpaper": string;
+}
+
 export default async function RootLayout({
   children,
 }: Readonly<{
@@ -81,9 +101,9 @@ export default async function RootLayout({
   const { cookies } = await import("next/headers");
   const cookieStore = await cookies();
   const raw = cookieStore.get(SITE_CONFIG.themeStorageKey)?.value;
-  const themeId = raw && THEMES.some((t) => t.id === raw) ? raw : DEFAULT_THEME_ID;
-  const theme = THEMES.find((t) => t.id === themeId)!;
-  const htmlStyle = {
+  const theme = findTheme(raw) ?? DEFAULT_THEME;
+  const themeId = theme.id;
+  const htmlStyle: ThemeCssProperties = {
     "--th-bg": theme.colors.background,
     "--th-surface": theme.colors.surface,
     "--th-surface-alt": theme.colors.surfaceAlt,
@@ -101,7 +121,7 @@ export default async function RootLayout({
     "--th-dot": theme.colors.dotGrid,
     "--th-shadow": theme.colors.shadow,
     "--th-wallpaper": theme.wallpaper ? `url(${theme.wallpaper})` : "none",
-  } as React.CSSProperties;
+  };
   return (
     <ViewTransitions>
       <html
@@ -137,7 +157,6 @@ export default async function RootLayout({
         >
           <div className="relative z-10 min-h-screen bg-transparent">
             {children}
-            <Footer />
           </div>
           <Analytics />
         </body>

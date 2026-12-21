@@ -1,12 +1,11 @@
 import Container from "@/components/container";
-import { Metadata } from "next";
+import type { Metadata } from "next";
 import { Hero } from "@/components/hero";
 import type { WebPage, WithContext } from "schema-dts";
 import { Info } from "lucide-react";
-import { SpotifyWindowSkeleton } from "@/components/spotify-window";
-import { SpotifyWindowServer } from "@/components/spotify-window-server";
 import { TechStack } from "@/components/tech-stack";
 import { ProjectShowcase } from "@/components/project-showcase";
+import { SteamWindowServer, SteamWindowSkeleton } from "@/components/steam-window-server";
 import AboutMeSection from "@/components/about-me-section";
 import WorkExperienceSection from "@/components/work-experience-section";
 import { Card } from "@/components/ui/card";
@@ -86,9 +85,8 @@ export default function Home() {
             <ProjectShowcase />
           </section>
 
-          {/* Spotify — last played, now SSR cached 60s + Suspense skeleton on first visit */}
-          <Suspense fallback={<SpotifyWindowSkeleton />}>
-            <SpotifyWindowServer />
+          <Suspense fallback={<SteamWindowSkeleton />}>
+            <SteamWindowServer />
           </Suspense>
 
           <Card
@@ -179,10 +177,10 @@ export default function Home() {
             </p>
           </Card>
 
-          <ThemeSwitcher />
-
           {/* Bad Apple — ASCII cinema, starts on unminimise (below colorscheme) */}
           <BadAppleWindow />
+
+          <ThemeSwitcher />
         </Container>
         </PageFade>
         <script

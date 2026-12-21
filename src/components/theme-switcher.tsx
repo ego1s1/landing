@@ -1,12 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { useTheme, THEMES } from "@/components/theme-context";
+import { useTheme } from "@/components/theme-context";
+import { THEMES, type ThemeColors } from "@/lib/themes";
 import { cn } from "@/lib/utils";
 import { Palette } from "lucide-react";
 
+type SwatchColors = Pick<ThemeColors, "accent" | "accentGreen" | "accentYellow" | "accentRed" | "accentPurple">;
+
 /** A small color swatch row for a theme preview */
-function ThemeSwatch({ colors }: { colors: { accent: string; accentGreen: string; accentYellow: string; accentRed: string; accentPurple: string } }) {
+function ThemeSwatch({ colors }: { colors: SwatchColors }) {
   return (
     <span className="flex gap-0.5 items-center">
       {[colors.accentRed, colors.accentYellow, colors.accentGreen, colors.accent, colors.accentPurple].map((c, i) => (
@@ -26,7 +29,7 @@ export function ThemeSwitcher() {
       <button
         type="button"
         onClick={() => setExpanded((v) => !v)}
-        className="w-full flex items-center justify-between bg-[var(--th-surface-alt,#24283b)] border border-[var(--th-border,#414868)] px-3.5 py-2 text-xs cursor-pointer hover:border-[var(--th-cyan,#7dcfff)] transition-colors duration-150 select-none group"
+        className="w-full flex items-center justify-between bg-[var(--th-surface-alt,#24283b)] border border-[var(--th-border,#414868)] px-3.5 py-2 text-xs cursor-pointer hover:border-[var(--th-cyan,#7dcfff)] transition-colors duration-150 motion-reduce:transition-none select-none group"
         aria-expanded={expanded}
       >
         <span className="flex items-center gap-2 text-[var(--th-accent,#7aa2f7)]">
@@ -46,7 +49,7 @@ export function ThemeSwitcher() {
       {/* Expandable theme grid */}
       <div
         className={cn(
-          "overflow-hidden transition-[max-height,opacity] duration-300 ease-out",
+          "overflow-hidden transition-[max-height,opacity] duration-300 ease-out motion-reduce:transition-none",
           expanded ? "max-h-[400px] opacity-100" : "max-h-0 opacity-0"
         )}
       >
@@ -62,7 +65,7 @@ export function ThemeSwitcher() {
                   setExpanded(false);
                 }}
                 className={cn(
-                  "flex items-center justify-between gap-2 px-2.5 py-2 text-xs cursor-pointer rounded-[2px] border transition-all duration-150 text-left",
+                  "flex items-center justify-between gap-2 px-2.5 py-2 text-xs cursor-pointer rounded-[2px] border transition-colors duration-150 motion-reduce:transition-none text-left",
                   isActive
                     ? "bg-[var(--th-surface-alt,#24283b)] border-[var(--th-cyan,#7dcfff)] text-[var(--th-cyan,#7dcfff)]"
                     : "bg-[var(--th-bg,#1a1b26)] border-[var(--th-border-subtle,#3b4261)] text-[var(--th-text-muted,#a9b1d6)] hover:border-[var(--th-accent,#7aa2f7)] hover:text-[var(--th-text,#c0caf5)]"

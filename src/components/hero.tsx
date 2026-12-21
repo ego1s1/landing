@@ -8,6 +8,16 @@ import Image from "next/image";
 import { useWindowContext } from "@/components/window-context";
 import { SITE_CONFIG } from "@/lib/site";
 import { WindowShell } from "@/components/ui/window-shell";
+import type { ReactNode } from "react";
+
+const SYSTEM_INFO = [
+  { label: "OS:", labelClass: "text-[var(--th-yellow)]", value: "Arch Linux / macOS", valueClass: "text-[var(--th-text)]" },
+  { label: "DEVICE:", labelClass: "text-[var(--th-purple)]", value: "Apple MacBook Air M2", valueClass: "text-[var(--th-text)]" },
+  { label: "HOST:", labelClass: "text-[var(--th-green)]", value: "MIT Manipal ECE '27, CGPA 7.45", valueClass: "text-[var(--th-text)]" },
+  { label: "ROLE:", labelClass: "text-[var(--th-cyan)]", value: "Upcoming Software Engineer Intern @ Honeywell Aerospace", valueClass: "text-[var(--th-green)] font-semibold" },
+  { label: "PREV:", labelClass: "text-[var(--th-purple)]", value: "IT Intern @ Kotak Life · SWE Intern @ Awkward Studio", valueClass: "text-[var(--th-text)]" },
+  { label: "HONORS:", labelClass: "text-[var(--th-red)]", value: "IEEE Hacksagon '25 Winner", valueClass: "text-[var(--th-yellow)]" },
+] as const;
 
 function HeroHeaderRight() {
   const { windows, minimizeWindow } = useWindowContext();
@@ -31,7 +41,7 @@ function HeroHeaderRight() {
   );
 }
 
-export function Hero({ contributionsSlot }: { contributionsSlot?: React.ReactNode }) {
+export function Hero({ contributionsSlot }: { contributionsSlot?: ReactNode }) {
   return (
     <WindowShell
       id="hero"
@@ -56,7 +66,7 @@ export function Hero({ contributionsSlot }: { contributionsSlot?: React.ReactNod
             href="https://hunterxhunter.fandom.com/wiki/Killua_Zoldyck"
             target="_blank"
             rel="noopener noreferrer"
-            title="Killua Zoldyck — wiki"
+            title="Killua Zoldyck wiki"
             aria-label="Open Killua Zoldyck wiki page"
             className="size-16 sm:size-20 md:size-24 shrink-0 overflow-hidden rounded-[4px] border border-[var(--th-border-subtle)]/30 hover:border-[var(--th-cyan)]/60 bg-[var(--th-bg)] shadow-[2px_2px_0px_var(--th-shadow)]/50 transition-colors cursor-pointer"
           >
@@ -77,7 +87,7 @@ export function Hero({ contributionsSlot }: { contributionsSlot?: React.ReactNod
               </h1>
             </div>
             <p className="text-[10px] sm:text-xs font-semibold text-[var(--th-cyan)] tracking-wide leading-tight">
-              Upcoming Embedded Software Intern @ Honeywell Aerospace
+              Upcoming Software Engineer Intern @ Honeywell Aerospace
             </p>
           </div>
         </div>
@@ -99,7 +109,7 @@ export function Hero({ contributionsSlot }: { contributionsSlot?: React.ReactNod
       </div>
 
       <div className="bg-[var(--th-surface)]/40 rounded-[4px] p-1.5 font-mono grid grid-cols-1 lg:grid-cols-12 gap-2 items-stretch">
-        <div className="lg:col-span-6 flex flex-col select-none p-1 bg-[var(--th-bg)] rounded-[3px] overflow-hidden h-full min-h-[166px] self-stretch w-full max-w-[386px] mx-auto lg:mx-0 lg:max-w-none border border-[var(--th-border-subtle)]/15">
+        <div className="lg:col-span-6 flex flex-col select-none p-1 bg-[var(--th-bg)] rounded-[3px] overflow-hidden h-full min-h-[166px] self-stretch w-full border border-[var(--th-border-subtle)]/15">
           {contributionsSlot ?? null}
         </div>
 
@@ -110,30 +120,12 @@ export function Hero({ contributionsSlot }: { contributionsSlot?: React.ReactNod
             </span>
             <span className="text-[var(--th-cyan)]">──────────────────</span>
           </div>
-          <div className="flex gap-2 items-baseline">
-            <span className="text-[var(--th-yellow)] w-14 sm:w-16 shrink-0 font-bold">OS:</span>
-            <span className="text-[var(--th-text)] leading-tight">Arch Linux / macOS</span>
-          </div>
-          <div className="flex gap-2 items-baseline">
-            <span className="text-[var(--th-purple)] w-14 sm:w-16 shrink-0 font-bold">DEVICE:</span>
-            <span className="text-[var(--th-text)] leading-tight">Apple MacBook Air M2</span>
-          </div>
-          <div className="flex gap-2 items-baseline">
-            <span className="text-[var(--th-green)] w-14 sm:w-16 shrink-0 font-bold">HOST:</span>
-            <span className="text-[var(--th-text)] leading-tight">MIT Manipal ECE &apos;27 — CGPA 7.33</span>
-          </div>
-          <div className="flex gap-2 items-baseline">
-            <span className="text-[var(--th-cyan)] w-14 sm:w-16 shrink-0 font-bold">ROLE:</span>
-            <span className="text-[var(--th-green)] font-semibold leading-tight">Upcoming Embedded Intern @ Honeywell Aerospace</span>
-          </div>
-          <div className="flex gap-2 items-baseline">
-            <span className="text-[var(--th-purple)] w-14 sm:w-16 shrink-0 font-bold">PREV:</span>
-            <span className="text-[var(--th-text)] leading-tight">IT Intern @ Kotak Life · SWE Intern @ Awkward Studio</span>
-          </div>
-          <div className="flex gap-2 items-baseline">
-            <span className="text-[var(--th-red)] w-14 sm:w-16 shrink-0 font-bold">HONORS:</span>
-            <span className="text-[var(--th-yellow)] leading-tight">IEEE Hacksagon &apos;25 Winner</span>
-          </div>
+          {SYSTEM_INFO.map((row) => (
+            <div key={row.label} className="flex gap-2 items-baseline">
+              <span className={`${row.labelClass} w-14 sm:w-16 shrink-0 font-bold`}>{row.label}</span>
+              <span className={`${row.valueClass} leading-tight`}>{row.value}</span>
+            </div>
+          ))}
         </div>
       </div>
 

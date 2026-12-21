@@ -4,10 +4,13 @@
   "private": true,
   "packageManager": "bun@1.4.0",
   "scripts": {
-    "dev": "rm -rf .next && next dev",
-    "dev:turbo": "rm -rf .next && next dev --turbopack",
+    "dev": "next dev",
+    "dev:turbo": "next dev --turbopack",
     "build": "next build",
+    "build:verify": "NEXT_DIST_DIR=.next-verify next build",
     "start": "next start",
+    "start:verify": "NEXT_DIST_DIR=.next-verify next start",
+    "clean": "rm -rf .next .next-verify",
     "lint": "next lint"
   },
   "dependencies": {

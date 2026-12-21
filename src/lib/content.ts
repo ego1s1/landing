@@ -10,7 +10,11 @@ function loadMarkdown(filename: string, fallback = ""): string {
     const fullPath = join(process.cwd(), "public", filename);
     return readFileSync(fullPath, "utf8").trim();
   } catch (err) {
-    console.warn(`[content] failed to load ${filename}:`, (err as Error).message);
+    // Build-time only module (fs). Keep the warning so a missing public/*.md is visible in build logs.
+    console.warn("[content] failed to load markdown", {
+      file: filename,
+      error: err instanceof Error ? err.message : String(err),
+    });
     return fallback;
   }
 }

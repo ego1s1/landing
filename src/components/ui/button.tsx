@@ -18,7 +18,7 @@ export function Button(props: ButtonProps) {
   const baseClasses =
     "inline-flex items-center justify-center bg-[var(--th-surface-alt)] hover:bg-[var(--th-surface)] text-[var(--th-text)] hover:text-[var(--th-cyan)] border border-[var(--th-border)] hover:border-[var(--th-accent)] shadow-[2px_2px_0px_var(--th-shadow)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none rounded-[4px] px-3 py-1.5 text-xs font-mono select-none cursor-pointer";
 
-  if ("href" in props && props.href) {
+  if (props.href !== undefined) {
     const { className, children, href, ...anchorProps } = props;
     return (
       <a
@@ -31,7 +31,7 @@ export function Button(props: ButtonProps) {
     );
   }
 
-  const { className, children, disabled, type, ...buttonProps } = props as ButtonButtonProps;
+  const { className, children, disabled, type, ...buttonProps } = props;
 
   return (
     <button

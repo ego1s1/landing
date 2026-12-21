@@ -6,7 +6,6 @@ import { NvimWindow } from "@/components/ui/nvim-window";
 export default function WorkExperienceSection() {
   // Read per-render (not module top-level) so local markdown edits
   // show up on page refresh in dev without a server restart.
-  const workExperienceContent = getWorkExperience();
   return (
     <Card
       id="experience"
@@ -16,7 +15,7 @@ export default function WorkExperienceSection() {
       icon={<Briefcase className="size-4" />}
       contentClassName="!p-0 font-mono overflow-hidden"
     >
-      <NvimWindow content={workExperienceContent} fileName="work-experience.md" cursorLine={7} />
+      <NvimWindow content={getWorkExperience()} fileName="work-experience.md" cursorLine={3} />
     </Card>
   );
 }

@@ -1,17 +1,19 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { WindowShell } from "@/components/ui/window-shell";
+import type { WindowId } from "@/components/window-context";
 
-interface WindowFrameProps {
-  id: string;
+export interface WindowFrameProps {
+  id: WindowId;
   title: string;
   shortTitle?: string;
   nerdIcon?: string;
-  icon?: React.ReactNode;
+  icon?: ReactNode;
   className?: string;
   contentClassName?: string;
-  children: React.ReactNode;
+  children: ReactNode;
 }
 
 export function WindowFrame({

@@ -1,22 +1,22 @@
-# experience.log — where i've been
+# experience.log, where i've been
 
-### upcoming → embedded software intern @ **Honeywell Aerospace**
-> can't wait to dive into high-reliability firmware where every byte counts!
-
----
-
-### IT Intern @ **Kotak Life Insurance** — Mumbai (on-site) · *Dec 2025 – Feb 2026*
-
-helping the IT Apps team build a **secure, snappy document vault** — **Next.js + Flask + PostgreSQL + Docker**, with **Redis/RQ** for AI search. learned a ton about **RBAC**, clean APIs, and shipping enterprise-grade stuff securely
+### upcoming: software engineer intern at Honeywell Aerospace
+> i start soon. the standards are stricter, the bugs cost more, and the firmware has to be right the first time.
 
 ---
 
-### Software Engineer Intern @ [Awkward Studio](https://awkwardstudio.in) — Remote · *Oct 2025 – Jan 2026*
+### IT intern at Kotak Life Insurance, Mumbai (on-site), Dec 2025 to Feb 2026
 
-wore many hats across **client projects** — frontend polish, backend logic, and everything in-between. loved the chaos of **shipping fast** and iterating with real users
+i helped the IT Apps team build a document vault with Next.js, Flask, PostgreSQL, and Docker. Redis workers index each file, so search can match meaning instead of just words. i learned how role based access and clean APIs keep enterprise software safe to ship.
 
 ---
 
-### Training Intern @ **RDCIS, SAIL (C&IT)** — Ranchi · *May – Jun 2025*
+### software engineer intern at [Awkward Studio](https://awkwardstudio.in) (remote), Oct 2025 to Jan 2026
 
-built a **gate-entry system** for employees — **centralized DB + auto movement tracking**. my first taste of **real-world infra** where reliability > cleverness
+i worked across client projects on the frontend and the backend. shipping fixes and watching real users react taught me more than planning would have.
+
+---
+
+### training intern at RDCIS, SAIL (C and IT), Ranchi, May to Jun 2025
+
+i built gate entry for plant employees, with a central database and automatic sign in and sign out tracking. it was my first production system, and it taught me that boring and reliable beats clever.

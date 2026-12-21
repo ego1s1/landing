@@ -1,6 +1,6 @@
 "use client";
 
-import { useWindowContext } from "@/components/window-context";
+import { useWindowContext, WINDOW_IDS } from "@/components/window-context";
 import { RefreshCw } from "lucide-react";
 
 /**
@@ -17,11 +17,9 @@ import { RefreshCw } from "lucide-react";
 export function LeftDock() {
   const { windows, metaMap, restoreWindow, restoreAll } = useWindowContext();
 
-  const closedEntries = Object.entries(windows).filter(
-    ([, state]) => state.isClosed
-  );
+  const closedIds = WINDOW_IDS.filter((id) => windows[id]?.isClosed);
 
-  if (closedEntries.length === 0) return null;
+  if (closedIds.length === 0) return null;
 
   return (
     <aside
@@ -33,14 +31,13 @@ export function LeftDock() {
         /* Desktop: left-center, original position */
         md:right-auto md:bottom-auto md:left-3 md:top-1/2 md:-translate-y-1/2
         flex flex-col gap-1.5 sm:gap-2
-        transition-all duration-300 ease-out
       "
     >
       <div className="bg-[var(--th-surface)] border border-[var(--th-border)] shadow-[4px_4px_0px_var(--th-shadow)] rounded-[4px] p-1.5 sm:p-2 flex flex-col gap-1.5 sm:gap-2 min-w-[101px] max-w-[120px] sm:min-w-[120px] sm:max-w-[147px]">
         {/* Dock header */}
         <div className="flex items-center justify-between gap-1 border-b border-[var(--th-border-subtle)] pb-1.5 px-1 text-[9px] text-[var(--th-text-dim)]">
-          <span className="text-[var(--th-cyan)] font-bold">DOCK [{closedEntries.length}]</span>
-          {closedEntries.length > 1 && (
+          <span className="text-[var(--th-cyan)] font-bold">DOCK [{closedIds.length}]</span>
+          {closedIds.length > 1 && (
             <button
               type="button"
               onClick={restoreAll}
@@ -54,7 +51,7 @@ export function LeftDock() {
 
         {/* Docked window restore buttons */}
         <div className="flex flex-col gap-1.5">
-          {closedEntries.map(([id]) => {
+          {closedIds.map((id) => {
             const meta = metaMap[id] ?? {
               title: id,
               shortTitle: id.toUpperCase(),
@@ -78,10 +75,10 @@ export function LeftDock() {
                   md:active:translate-y-0 md:active:translate-x-[1px]
                   md:hover:translate-x-1
                   rounded-[4px] px-2 py-1 sm:px-2.5 sm:py-1.5 text-left text-[10px] sm:text-xs cursor-pointer
-                  group transition-all duration-200
+                  group transition-[transform,background-color,border-color,color] duration-200 motion-reduce:transition-none
                 "
               >
-                <span className="font-['Iosevka_Nerd_Font',monospace] text-sm text-[var(--th-cyan)] group-hover:scale-110 transition-transform duration-150">
+                <span className="font-['Iosevka_Nerd_Font',monospace] text-sm text-[var(--th-cyan)] group-hover:scale-110 transition-transform duration-150 motion-reduce:transition-none motion-reduce:group-hover:scale-100">
                   {meta.icon ?? "󰆍"}
                 </span>
                 <span className="truncate font-semibold text-[10px]">

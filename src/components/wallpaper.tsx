@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useTheme } from "@/components/theme-context";
 import { THEMES } from "@/lib/themes";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 
 export function Wallpaper() {
@@ -12,6 +12,7 @@ export function Wallpaper() {
   const [hasMounted, setHasMounted] = useState(false);
   const [showWallpaper, setShowWallpaper] = useState(false);
   const [loadedMap, setLoadedMap] = useState<Record<string, boolean>>({});
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     setHasMounted(true);
@@ -36,21 +37,22 @@ export function Wallpaper() {
   // Preload other wallpapers after idle for instant theme switching (common folder is small ~315KB total)
   useEffect(() => {
     if (!hasMounted) return;
-    const idle = (cb: () => void) => {
-      if ("requestIdleCallback" in window) (window as unknown as { requestIdleCallback: (cb: () => void) => number }).requestIdleCallback(cb);
-      else setTimeout(cb, 1200);
-    };
-    idle(() => {
+    const preload = () => {
       THEMES.forEach((t) => {
         if (t.wallpaper && t.wallpaper !== wallpaper) {
           const img = new window.Image();
           img.decoding = "async";
-          // Use low priority fetch
-          (img as unknown as { fetchPriority?: string }).fetchPriority = "low";
+          img.fetchPriority = "low";
           img.src = t.wallpaper;
         }
       });
-    });
+    };
+    if ("requestIdleCallback" in window) {
+      const idleId = window.requestIdleCallback(preload);
+      return () => window.cancelIdleCallback(idleId);
+    }
+    const timeoutId = setTimeout(preload, 1200);
+    return () => clearTimeout(timeoutId);
   }, [wallpaper, hasMounted]);
 
   // Loaded tracking — don't crossfade until image is actually decoded, else animation skips and pops
@@ -74,7 +76,7 @@ export function Wallpaper() {
           sizes="100vw"
           quality={75}
           onLoad={() => setLoadedMap((prev) => ({ ...prev, [wallpaper]: true }))}
-          style={{ position: "absolute", opacity: 0, pointerEvents: "none" } as React.CSSProperties}
+          style={{ position: "absolute", opacity: 0, pointerEvents: "none" }}
         />
       )}
       <AnimatePresence mode="wait" initial={false}>
@@ -99,22 +101,24 @@ export function Wallpaper() {
         ) : (
           <motion.div
             key={wallpaper}
-            initial={{ opacity: 0, scale: 1.04, filter: "blur(12px)" }}
+            // Blurry crossfade: the incoming wallpaper resolves from blur
+            // while the outgoing one dissolves into it.
+            initial={{ opacity: 0, scale: reduceMotion ? 1 : 1.04, filter: reduceMotion ? "blur(0px)" : "blur(14px)" }}
             animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
-            exit={{ opacity: 0, scale: 1.02, filter: "blur(8px)" }}
+            exit={{ opacity: 0, scale: reduceMotion ? 1 : 1.02, filter: reduceMotion ? "blur(0px)" : "blur(10px)" }}
             transition={{
-              opacity: { duration: 0.9, ease: [0.4, 0, 0.2, 1] },
-              scale: { duration: 1.1, ease: [0.4, 0, 0.2, 1] },
-              filter: { duration: 0.9, ease: [0.4, 0, 0.2, 1] },
+              opacity: { duration: reduceMotion ? 0 : 0.9, ease: [0.4, 0, 0.2, 1] },
+              scale: { duration: reduceMotion ? 0 : 1.1, ease: [0.4, 0, 0.2, 1] },
+              filter: { duration: reduceMotion ? 0 : 0.9, ease: [0.4, 0, 0.2, 1] },
             }}
             className="absolute inset-0 will-change-transform"
           >
             {/* Image layer — Next Image for optimized fast loading (priority + WebP) */}
             <motion.div
               className="absolute inset-0 overflow-hidden"
-              initial={{ scale: 1.06 }}
-              animate={{ scale: 1.04 }}
-              transition={{ duration: 1.2, ease: [0.4, 0, 0.2, 1] }}
+              initial={{ scale: reduceMotion ? 1 : 1.06 }}
+              animate={{ scale: reduceMotion ? 1 : 1.04 }}
+              transition={{ duration: reduceMotion ? 0 : 1.2, ease: [0.4, 0, 0.2, 1] }}
               style={{ willChange: "transform" }}
             >
               <Image
@@ -143,7 +147,7 @@ export function Wallpaper() {
             <div
               className="absolute inset-0 transition-colors duration-400"
               style={{
-                backgroundColor: "color-mix(in srgb, var(--th-surfaceAlt) 10%, transparent)",
+                backgroundColor: "color-mix(in srgb, var(--th-surface-alt) 10%, transparent)",
               }}
             />
             {/* Vignette to keep cards readable at edges — very subtle */}

@@ -7,12 +7,12 @@ import { SITE_CONFIG } from "@/lib/site";
 
 interface Project {
   name: string;
-  event?: string;
+  event: string;
   description: string;
-  verbose: string;
-  stack: string[];
-  url?: string;
-  githubUrl?: string;
+  verbose: string[];
+  tags: string[];
+  url: string;
+  githubUrl: string;
   icon: string;
   color: string;
   lang: string;
@@ -20,12 +20,74 @@ interface Project {
 
 const projects: Project[] = [
   {
+    name: "mori",
+    event: "0.1.x released",
+    description: "Comic reader for Android. Opens CBZ, CBR, CB7, and CBT files in place",
+    verbose:
+      [
+        "Reads **CBZ, CBR, CB7, and CBT** comics from a folder you pick. Your files **never move or get copied**.",
+        "Reader has **tap zones**, **volume key paging**, and **double tap zoom** anchored where you tapped.",
+        "**Page spreads** for wide art, **bookmarks**, and per book progress, so you pick up where you stopped.",
+        "Stats tab tracks **reading time**, **day streaks**, and your **most read titles**.",
+        "**No account, no ads, no tracking**, and it works **fully offline**.",
+      ],
+    tags: ["android", "kotlin", "jetpackcompose", "material3", "comics", "offline"],
+    url: `${SITE_CONFIG.github}/mori`,
+    githubUrl: `${SITE_CONFIG.github}/mori`,
+    icon: "▣",
+    color: "#f7768e",
+    lang: "Kotlin",
+  },
+  {
+    name: "iridium",
+    event: "0.1.0 alpha",
+    description: "EPUB reader for Android that reads your books where they already are",
+    verbose:
+      [
+        "Reads **EPUB** books **in place**. Grant a folder once through the Android storage picker, and it indexes covers, contents, and chapter text on your device.",
+        "Paged reader with **tap zones**, **volume key paging**, a progress slider, and **text size and alignment controls**.",
+        "**Five reading themes** set per book, from light and sepia to pitch black.",
+        "Highlight in **six colors**, attach notes, and **search the full text** of every book you own.",
+        "Progress, highlights, and bookmarks **stay on your phone**.",
+      ],
+    tags: ["android", "kotlin", "epub", "ereader", "jetpackcompose", "offline"],
+    url: `${SITE_CONFIG.github}/iridium`,
+    githubUrl: `${SITE_CONFIG.github}/iridium`,
+    icon: "▤",
+    color: "#ff9e64",
+    lang: "Kotlin",
+  },
+  {
+    name: "treez",
+    event: "Personal project",
+    description: "Prints a folder as a tree. Written in Zig, three source files",
+    verbose:
+      [
+        "Prints a folder as a **tree**, like the Unix tree command, but smaller and written in **Zig**.",
+        "Walks directories on its own and stops at a **depth you set**.",
+        "Optional **colored output** for directories and files.",
+        "Usage is **treez <path>**, plus an optional **y or n** color flag.",
+        "Three source files: **main.zig**, **walk.zig**, and **color.zig**.",
+      ],
+    tags: ["zig", "cli", "terminal", "opensource"],
+    url: `${SITE_CONFIG.github}/treez`,
+    githubUrl: `${SITE_CONFIG.github}/treez`,
+    icon: "⑂",
+    color: "#9ece6a",
+    lang: "Zig",
+  },
+  {
     name: "file-repo",
     event: "Kotak Life",
-    description: "Secure document vault — Next.js · Flask · Postgres · Redis/RQ vector search",
+    description: "Document vault for Kotak Life, with access control and smart search",
     verbose:
-      "Enterprise-grade doc vault with RBAC, presigned uploads, audit logs, and semantic search via pgvector + Redis queue workers. Built for Kotak Life IT Apps during on-site internship.",
-    stack: ["Next.js", "Flask", "PostgreSQL", "Docker", "Redis/RQ", "pgvector"],
+      [
+        "Built at **Kotak Life** for the **IT Apps** team.",
+        "Every file sits behind **role based permissions** and **presigned upload links**.",
+        "**Redis workers** index each file, so search matches **meaning**, not just words.",
+        "Every view and download goes into an **audit log**.",
+      ],
+    tags: ["nextjs", "flask", "postgres", "redis", "pgvector", "rbac", "docker"],
     url: SITE_CONFIG.github,
     githubUrl: SITE_CONFIG.github,
     icon: "",
@@ -35,10 +97,16 @@ const projects: Project[] = [
   {
     name: "shell-assist",
     event: "Hacksagon '25 Winner",
-    description: "Natural language → validated shell commands · Python · Ollama",
+    description: "Describe a command in plain English. It writes the command and checks it first",
     verbose:
-      "Local-first AI that translates plain English to safe, validated shell commands. Uses Ollama for inference, AST parsing for validation, and dry-run execution. Won IEEE Hacksagon '25.",
-    stack: ["Python", "Ollama", "Bash AST", "Validation"],
+      [
+        "Takes a **plain English sentence** and turns it into a shell command with a **local Ollama model**.",
+        "Nothing leaves your machine. It runs **fully offline**.",
+        "Parses the command as an **AST** and **refuses anything unsafe**.",
+        "Shows a **dry run** before anything executes.",
+        "Won **IEEE Hacksagon 2025**.",
+      ],
+    tags: ["python", "ollama", "cli", "ai", "bash", "opensource"],
     url: `${SITE_CONFIG.github}/shell-assist`,
     githubUrl: `${SITE_CONFIG.github}/shell-assist`,
     icon: "",
@@ -48,10 +116,14 @@ const projects: Project[] = [
   {
     name: "gate-entry",
     event: "SAIL · RDCIS",
-    description: "Employee access & movement tracking · Secure DB · Auth workflows",
+    description: "Gate entry for SAIL plant employees. Tracks who is in and who is out",
     verbose:
-      "On-site at SAIL RDCIS — built gate-entry for plant employees with centralized DB, RFID-ready auth, and automated in/out movement tracking with compliance reports.",
-    stack: ["TypeScript", "PostgreSQL", "Auth", "Tracking"],
+      [
+        "Tracks employees entering and leaving the **SAIL RDCIS plant**.",
+        "Central database with **sign in and sign out flows** and reports for compliance checks.",
+        "Auth layer is **ready for RFID**, so a card reader can replace manual entry later without changing the tracking side.",
+      ],
+    tags: ["typescript", "postgres", "auth", "rfid", "tracking"],
     url: "https://gate-entry-sigma.vercel.app/",
     githubUrl: `${SITE_CONFIG.github}/gate-entry`,
     icon: "",
@@ -61,10 +133,15 @@ const projects: Project[] = [
   {
     name: "yatragpt",
     event: "Finova 2nd",
-    description: "AI travel assistant · Recommendations · REST APIs",
+    description: "Travel planner that builds an itinerary around what you like",
     verbose:
-      "Finova hackathon runner-up — AI itinerary planner with scalable frontend, REST integrations, and personalized recommendations. Team of 4, built in 24h.",
-    stack: ["Next.js", "REST", "AI", "Maps"],
+      [
+        "Built by a **team of four in 24 hours** at the **Finova** hackathon.",
+        "You describe the trip you want, and it builds an itinerary around your interests.",
+        "Recommendations come from **REST APIs**, kept simple so the planner stayed fast under demo pressure.",
+        "Finished **second**.",
+      ],
+    tags: ["nextjs", "ai", "travel", "restapi", "hackathon"],
     url: "https://github.com/vee1e/finova",
     githubUrl: "https://github.com/vee1e/finova",
     icon: "",
@@ -72,6 +149,23 @@ const projects: Project[] = [
     lang: "Python",
   },
 ];
+
+// Bullet text uses **bold** markers for the parts that matter.
+function RichText({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+        part.startsWith("**") ? (
+          <strong key={i} className="text-[var(--th-text)] font-semibold">
+            {part.slice(2, -2)}
+          </strong>
+        ) : (
+          part
+        ),
+      )}
+    </>
+  );
+}
 
 function LangDot({ color }: { color: string }) {
   return <span className="size-2 rounded-full shrink-0" style={{ backgroundColor: color }} />;
@@ -115,7 +209,7 @@ export function ProjectShowcase() {
                 <div
                   className={`flex items-center gap-2 sm:gap-3 px-3 py-2.5 transition-colors ${isExpanded ? "bg-[var(--th-surface-alt)]/20" : "hover:bg-[var(--th-surface-alt)]/20"}`}
                 >
-                  {/* Clickable arrow — expands verbose */}
+                  {/* Clickable arrow, expands verbose */}
                   <button
                     type="button"
                     aria-label={isExpanded ? "Collapse" : "Expand"}
@@ -143,11 +237,9 @@ export function ProjectShowcase() {
                     <span className="font-bold text-[12px] sm:text-sm leading-none truncate" style={{ color: project.color }}>
                       {project.name}
                     </span>
-                    {project.event && (
-                      <span className="inline-flex sm:hidden text-[9px] text-[var(--th-yellow)] bg-[var(--th-bg)] border border-[var(--th-border-subtle)]/50 px-1 py-0 rounded leading-none w-fit">
-                        {project.event}
-                      </span>
-                    )}
+                    <span className="inline-flex sm:hidden text-[9px] text-[var(--th-yellow)] bg-[var(--th-bg)] border border-[var(--th-border-subtle)]/50 px-1 py-0 rounded leading-none w-fit">
+                      {project.event}
+                    </span>
                     <span className="hidden sm:block truncate text-xs leading-5 text-[var(--th-text-muted)] group-hover:text-[var(--th-text)] flex-1">
                       {project.description}
                     </span>
@@ -156,44 +248,42 @@ export function ProjectShowcase() {
                     </span>
                   </a>
 
-                  {project.event && (
-                    <span className="hidden lg:inline-flex text-[9px] text-[var(--th-yellow)] bg-[var(--th-bg)] border border-[var(--th-border-subtle)]/40 px-1.5 py-0.5 rounded truncate max-w-[129px] shrink-0">
-                      {project.event}
-                    </span>
-                  )}
+                  <span className="hidden lg:inline-flex text-[9px] text-[var(--th-yellow)] bg-[var(--th-bg)] border border-[var(--th-border-subtle)]/40 px-1.5 py-0.5 rounded truncate max-w-[129px] shrink-0">
+                    {project.event}
+                  </span>
 
                   <span className="hidden sm:flex items-center gap-1 w-20 shrink-0 justify-end text-[10px] text-[var(--th-text-dim)]">
                     <LangDot color={project.color} />
                     <span className="truncate">{project.lang}</span>
                   </span>
 
-                  {project.githubUrl ? (
-                    <a
-                      href={project.githubUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`View ${project.name} source`}
-                      className="hidden sm:inline-flex size-7 items-center justify-center rounded bg-[var(--th-surface)] border border-[var(--th-border-subtle)] text-[var(--th-text-dim)] hover:text-[var(--th-cyan)] hover:border-[var(--th-accent)] hover:bg-[var(--th-surface-alt)] transition-colors shrink-0"
-                    >
-                      <Github className="size-3.5" />
-                    </a>
-                  ) : (
-                    <span className="hidden sm:inline-flex size-7 shrink-0" />
-                  )}
+                  <a
+                    href={project.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`View ${project.name} source`}
+                    className="hidden sm:inline-flex size-7 items-center justify-center rounded bg-[var(--th-surface)] border border-[var(--th-border-subtle)] text-[var(--th-text-dim)] hover:text-[var(--th-cyan)] hover:border-[var(--th-accent)] hover:bg-[var(--th-surface-alt)] transition-colors shrink-0"
+                  >
+                    <Github className="size-3.5" />
+                  </a>
                 </div>
 
-                {/* Verbose — seamless inline expand */}
+                {/* Verbose, expands inline */}
                 {isExpanded && (
                   <div className="border-t border-[var(--th-border-subtle)]/15 bg-[var(--th-bg)]/50">
                     <div className="ml-8 sm:ml-[44px] border-l-2 border-[var(--th-cyan)]/20 pl-3 pr-3 py-2.5">
-                      <p className="text-[var(--th-text-muted)] text-xs leading-5 mb-2">{project.verbose}</p>
-                      <div className="flex flex-wrap gap-1">
-                        {project.stack.map((tech) => (
-                          <span
-                            key={tech}
-                            className="text-[9px] bg-[var(--th-surface)] text-[var(--th-text-dim)] border border-[var(--th-border-subtle)]/20 px-1.5 py-0.5 rounded"
-                          >
-                            {tech}
+                      <ul className="space-y-1 text-[var(--th-text-muted)] text-xs leading-5 mb-2">
+                        {project.verbose.map((line) => (
+                          <li key={line} className="flex gap-1.5">
+                            <span className="text-[var(--th-cyan)] shrink-0">▸</span>
+                            <span><RichText text={line} /></span>
+                          </li>
+                        ))}
+                      </ul>
+                      <div className="flex flex-wrap gap-x-2 gap-y-1 mb-2">
+                        {project.tags.map((tag) => (
+                          <span key={tag} className="text-[10px] text-[var(--th-cyan)]">
+                            #{tag}
                           </span>
                         ))}
                       </div>
@@ -207,7 +297,7 @@ export function ProjectShowcase() {
 
         <div className="flex items-center gap-2 bg-[var(--th-surface)] px-3 py-1.5 text-[10px] font-mono border-t border-[var(--th-border-subtle)]/20">
           <span className="text-[var(--th-green)]">✓</span>
-          <span className="text-[var(--th-text-dim)]">4 projects</span>
+          <span className="text-[var(--th-text-dim)]">{projects.length} projects</span>
           <span className="text-[var(--th-border-subtle)]">·</span>
           <span className="text-[var(--th-text-dim)] hidden sm:inline">press</span>
           <span className="bg-[var(--th-surface-alt)] border border-[var(--th-border-subtle)] px-1 py-0 rounded text-[9px] text-[var(--th-cyan)]">↵</span>

@@ -307,3 +307,26 @@ body::-webkit-scrollbar {
   width: 0;
   height: 0;
 }
+
+/* Contributions grid draw-in: cells pop in left to right on load.
+   Delay is set inline per column from the component. */
+@keyframes contrib-cell-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.contrib-cell {
+  animation: contrib-cell-in 0.25s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contrib-cell {
+    animation: none;
+  }
+}

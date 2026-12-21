@@ -54,6 +54,7 @@ const sections = [
 ];
 
 export function TechStack() {
+  const totalEntries = sections.reduce((a, s) => a + s.items.length, 0);
   return (
     <Card
       id="stack"
@@ -67,7 +68,7 @@ export function TechStack() {
       <div className="bg-[var(--th-surface)] border-b border-[var(--th-border-subtle)]/12 px-3 py-2 flex items-center justify-between">
         <span className="flex items-center gap-2 text-[9px] tracking-wide">
           <span className="bg-[var(--th-green)] text-[var(--th-bg)] px-1 py-0.5 font-bold leading-none">STACK</span>
-          <span className="text-[var(--th-text-dim)] hidden sm:inline">ls -- {sections.reduce((a, s) => a + s.items.length, 0)} entries</span>
+          <span className="text-[var(--th-text-dim)] hidden sm:inline">ls -- {totalEntries} entries</span>
         </span>
         <span className="text-[9px] text-[var(--th-text-dim)]/60 hidden sm:inline">hover • click → docs</span>
       </div>
@@ -111,8 +112,8 @@ export function TechStack() {
       </div>
 
       <div className="bg-[var(--th-surface)]/60 px-3 py-1.5 flex items-center justify-between text-[9px] text-[var(--th-text-dim)]/60 border-t border-[var(--th-border-subtle)]/10">
-        <span className="hidden sm:inline">— {sections.reduce((a, s) => a + s.items.length, 0)} entries • icons only • hover for name</span>
-        <span className="sm:hidden">— {sections.reduce((a, s) => a + s.items.length, 0)} icons</span>
+        <span className="hidden sm:inline">{totalEntries} entries</span>
+        <span className="sm:hidden">{totalEntries} entries</span>
         <span className="text-[var(--th-text-dim)]/40 hidden sm:inline">∷ ls</span>
       </div>
     </Card>

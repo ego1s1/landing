@@ -10,7 +10,7 @@ export function PageFade({ children }: { children: React.ReactNode }) {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1], delay: 0.05 }}
+      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1], delay: 0.05 }}
     >
       {children}
     </motion.div>
