@@ -84,13 +84,13 @@ function SteamProfileStrip({
           <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-[var(--th-text-muted)]">
             {profile.location && regionName(profile.location) && (
               <span className="inline-flex items-center gap-1.5">
-                <span className="text-[13px] text-[var(--th-cyan)]">󰍅</span>
+                <span className="inline-flex w-[1.2em] justify-center text-[13px] text-[var(--th-cyan)]">󰍅</span>
                 {regionName(profile.location)}
               </span>
             )}
             {joined && (
               <span className="inline-flex items-center gap-1.5">
-                <span className="text-[13px] text-[var(--th-purple)]">󰃬</span>
+                <span className="inline-flex w-[1.2em] justify-center text-[13px] text-[var(--th-purple)]">󰃬</span>
                 {joined}
               </span>
             )}
@@ -104,7 +104,7 @@ function SteamProfileStrip({
             </span>
             {gamesOwned !== undefined && (
               <span className="inline-flex items-center gap-1.5 text-[var(--th-text-muted)]">
-                <span className="text-[13px] text-[var(--th-accent)]">󰇛</span>
+                <span className="inline-flex w-[1.2em] justify-center text-[13px] text-[var(--th-accent)]">󰇛</span>
                 <span className="font-bold text-[var(--th-accent)] tabular-nums">{gamesOwned}</span> games
               </span>
             )}
@@ -131,85 +131,124 @@ function SteamProfileStrip({
   );
 }
 
-function SteamGameRow({ game, featured = false }: { game: SteamGame; featured?: boolean }) {
-  const pct = game.achievementsTotal > 0 ? Math.round((game.achievementsUnlocked / game.achievementsTotal) * 100) : 0;
+function PlaytimeStat({ game, featured = false }: { game: SteamGame; featured?: boolean }) {
+  if (game.playtimeForeverMinutes === null) {
+    return <span className="text-[11px] text-[var(--th-text-dim)]">playtime n/a</span>;
+  }
   const hours =
-    game.playtimeForeverMinutes === null
-      ? null
-      : game.playtimeForeverMinutes < 60
-        ? { value: String(game.playtimeForeverMinutes), unit: "m" }
-        : { value: (game.playtimeForeverMinutes / 60).toFixed(1), unit: "h" };
-  const playtimeColor = featured ? "text-[var(--th-yellow)]" : "text-[var(--th-accent)]";
+    game.playtimeForeverMinutes < 60
+      ? { value: String(game.playtimeForeverMinutes), unit: "m" }
+      : { value: (game.playtimeForeverMinutes / 60).toFixed(1), unit: "h" };
+  const color = featured ? "text-[var(--th-yellow)]" : "text-[var(--th-accent)]";
   return (
-    <div
-      className={`flex gap-3 px-3 py-3.5 sm:gap-4 sm:px-4 ${featured ? "border-l-2 border-l-[var(--th-yellow)] bg-[var(--th-surface-alt)]/30" : ""}`}
-    >
+    <span className={`leading-none font-bold tabular-nums ${color}`}>
+      <span className={featured ? "text-[40px]" : "text-[24px]"}>{hours.value}</span>
+      <span className="ml-0.5 text-[14px] opacity-70">{hours.unit}</span>
+    </span>
+  );
+}
+
+function AchievementBar({ game, reserveUnlockSpace = false }: { game: SteamGame; reserveUnlockSpace?: boolean }) {
+  const pct = game.achievementsTotal > 0 ? Math.round((game.achievementsUnlocked / game.achievementsTotal) * 100) : 0;
+  if (game.achievementsTotal === 0) {
+    return <span className="text-[11px] text-[var(--th-text-dim)]">no achievements</span>;
+  }
+  return (
+    <div>
+      <div className="flex items-baseline gap-1.5 text-[12px]">
+        <span className="font-bold whitespace-nowrap text-[var(--th-text)] tabular-nums">
+          {game.achievementsUnlocked}/{game.achievementsTotal}
+        </span>
+        <span className="whitespace-nowrap text-[var(--th-text-dim)]">achievements</span>
+        <span className="ml-auto font-bold text-[var(--th-cyan)] tabular-nums">{pct}%</span>
+      </div>
+      <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-[var(--th-surface-alt)]">
+        <span className="block h-full rounded-full bg-[var(--th-accent)]" style={{ width: `${pct}%` }} />
+      </span>
+      {game.recentAchievements.length > 0 ? (
+        <p className="mt-1.5 truncate text-[11px] text-[var(--th-text-dim)]">
+          <span className="text-[var(--th-yellow)]">✦</span> {game.recentAchievements.join(" · ")}
+        </p>
+      ) : (
+        reserveUnlockSpace && <p className="mt-1.5 h-4 text-[11px]" aria-hidden>{"\u00A0"}</p>
+      )}
+    </div>
+  );
+}
+
+function FavouriteCard({ game }: { game: SteamGame }) {
+  return (
+    <div className="flex gap-4 border-l-2 border-l-[var(--th-yellow)] bg-[var(--th-surface-alt)]/30 px-4 py-4">
       {/* eslint-disable-next-line @next/next/no-img-element -- Steam CDN capsule, arbitrary appids */}
       <img
         src={game.capsuleUrl}
         alt=""
         loading="lazy"
-        className="aspect-[460/215] w-[104px] shrink-0 self-center sm:w-[132px] rounded-[4px] border border-[var(--th-border-subtle)]/30 object-cover bg-[var(--th-surface-alt)]"
+        className="hidden aspect-[460/215] w-[210px] shrink-0 self-center rounded-[4px] border border-[var(--th-border-subtle)]/30 object-cover bg-[var(--th-surface-alt)] min-[480px]:block"
       />
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+        <div className="flex flex-wrap items-center gap-2">
           <a
             href={`https://store.steampowered.com/app/${game.appid}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[15px] leading-tight font-bold sm:text-[16px] text-[var(--th-text)] hover:text-[var(--th-cyan)]"
+            className="text-[19px] leading-tight font-bold text-[var(--th-text)] hover:text-[var(--th-cyan)]"
           >
             {game.name}
           </a>
-          {featured && (
-            <span className="rounded-sm border border-[var(--th-yellow)]/40 bg-[var(--th-surface)] px-1.5 py-px text-[9px] font-bold text-[var(--th-yellow)]">
-              ★ favourite
-            </span>
-          )}
-          {game.lastPlayed && (
-            <span className="ml-auto text-[11px] text-[var(--th-text-dim)]">last played {game.lastPlayed}</span>
-          )}
+          <span className="rounded-sm border border-[var(--th-yellow)]/40 bg-[var(--th-surface)] px-1.5 py-px text-[9px] font-bold text-[var(--th-yellow)]">
+            ★ favourite
+          </span>
         </div>
+        {game.lastPlayed && <p className="text-[11px] text-[var(--th-text-dim)]">last played {game.lastPlayed}</p>}
         <div className="mt-auto pt-2">
-          {game.achievementsTotal > 0 ? (
-            <>
-              <div className="flex items-baseline gap-1.5 text-[12px]">
-                <span className="font-bold whitespace-nowrap text-[var(--th-text)] tabular-nums">
-                  {game.achievementsUnlocked}/{game.achievementsTotal}
-                </span>
-                <span className="whitespace-nowrap text-[var(--th-text-dim)]">achievements</span>
-                <span className="ml-auto font-bold text-[var(--th-cyan)] tabular-nums">{pct}%</span>
-              </div>
-              <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-[var(--th-surface-alt)]">
-                <span className="block h-full rounded-full bg-[var(--th-accent)]" style={{ width: `${pct}%` }} />
-              </span>
-            </>
-          ) : (
-            <span className="text-[12px] text-[var(--th-text-dim)]">no achievements</span>
-          )}
-          {game.recentAchievements.length > 0 && (
-            <p className="mt-1.5 truncate text-[11px] text-[var(--th-text-dim)]">
-              <span className="text-[var(--th-yellow)]">✦</span> {game.recentAchievements.join(" · ")}
-            </p>
-          )}
+          <AchievementBar game={game} />
         </div>
       </div>
-      <div className="flex w-[76px] shrink-0 flex-col items-end justify-center border-l border-dashed border-[var(--th-border-subtle)]/30 pl-3 sm:w-[92px] sm:pl-4">
-        {hours ? (
-          <>
-            <span className={`leading-none font-bold tabular-nums ${playtimeColor}`}>
-              <span className="text-[28px]">{hours.value}</span>
-              <span className="ml-0.5 text-[13px] opacity-70">{hours.unit}</span>
-            </span>
-            <span className="mt-1.5 text-[8px] font-bold tracking-[0.18em] text-[var(--th-text-dim)]">HOURS PLAYED</span>
-            {game.playtime2WeeksMinutes > 0 && (
-              <span className="mt-2 rounded-sm border border-[var(--th-cyan)]/40 px-1.5 py-px text-[10px] font-bold text-[var(--th-cyan)] tabular-nums">
-                +{formatHours(game.playtime2WeeksMinutes)} / 2wk
-              </span>
-            )}
-          </>
-        ) : (
-          <span className="text-[11px] text-[var(--th-text-dim)]">playtime n/a</span>
+      <div className="flex shrink-0 flex-col items-end justify-center border-l border-dashed border-[var(--th-border-subtle)]/30 pl-4">
+        <PlaytimeStat game={game} featured />
+        <span className="mt-1.5 text-[8px] font-bold tracking-[0.18em] text-[var(--th-text-dim)]">HOURS PLAYED</span>
+      </div>
+    </div>
+  );
+}
+
+function RecentGameCard({ game }: { game: SteamGame }) {
+  return (
+    <div className="flex items-stretch gap-3 bg-[var(--th-bg)] p-3">
+      {/* eslint-disable-next-line @next/next/no-img-element -- Steam CDN capsule, arbitrary appids */}
+      <img
+        src={game.capsuleUrl}
+        alt=""
+        loading="lazy"
+        className="aspect-[460/215] w-[128px] shrink-0 self-center rounded-[3px] border border-[var(--th-border-subtle)]/30 object-cover bg-[var(--th-surface-alt)] sm:w-[142px]"
+      />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="min-w-0">
+          <a
+            href={`https://store.steampowered.com/app/${game.appid}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block truncate text-[15px] leading-tight font-bold text-[var(--th-text)] hover:text-[var(--th-cyan)]"
+            title={game.name}
+          >
+            {game.name}
+          </a>
+          <p className="h-4 text-[10px] whitespace-nowrap text-[var(--th-text-dim)]">
+            {game.lastPlayed ? `last played ${game.lastPlayed}` : "\u00A0"}
+          </p>
+        </div>
+        <div className="mt-auto pt-1.5">
+          <AchievementBar game={game} reserveUnlockSpace />
+        </div>
+      </div>
+      <div className="flex w-[68px] shrink-0 flex-col items-end justify-center border-l border-dashed border-[var(--th-border-subtle)]/30 pl-3">
+        <PlaytimeStat game={game} />
+        <span className="mt-1 text-[8px] font-bold tracking-[0.18em] text-[var(--th-text-dim)]">HOURS</span>
+        {game.playtime2WeeksMinutes > 0 && (
+          <span className="mt-1.5 rounded-sm border border-[var(--th-cyan)]/40 px-1 py-px text-[9px] font-bold whitespace-nowrap text-[var(--th-cyan)] tabular-nums">
+            +{formatHours(game.playtime2WeeksMinutes)} / 2wk
+          </span>
         )}
       </div>
     </div>
@@ -261,18 +300,22 @@ export async function SteamWindowServer() {
       headerRight={
         <span className="hidden shrink-0 items-center gap-1.5 text-[9px] text-[var(--th-text-dim)] sm:flex">
           <Gamepad2 className="size-3.5" />
-          <span>last 3 played</span>
+          <span>last 4 played</span>
         </span>
       }
       contentClassName="!p-0"
-      expandedMaxHeight="max-h-[700px]"
+      expandedMaxHeight="max-h-[1600px]"
     >
       <div className="divide-y divide-[var(--th-border-subtle)]/15 bg-[var(--th-bg)] font-mono">
         {data.status === "ok" ? (
           <>
             {data.profile && <SteamProfileStrip profile={data.profile} topGames={data.topGames} gamesOwned={data.gamesOwned} />}
-            {data.favourite && <SteamGameRow game={data.favourite} featured />}
-            {data.games.map((game) => <SteamGameRow key={game.appid} game={game} />)}
+            {data.favourite && <FavouriteCard game={data.favourite} />}
+            <div className="grid gap-px bg-[var(--th-border-subtle)]/15 sm:grid-cols-2">
+              {data.games.map((game) => (
+                <RecentGameCard key={game.appid} game={game} />
+              ))}
+            </div>
           </>
         ) : (
           <div className="px-4 py-4 text-[11px] leading-5 text-[var(--th-text-muted)]">

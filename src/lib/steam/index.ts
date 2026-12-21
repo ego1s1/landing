@@ -1,17 +1,12 @@
 import { getServerEnv } from "@/lib/env";
-import {
-  getApiAchievements,
-  getApiRecentPlaytimes,
-  getOwnedSummary,
-  getProfileViaApi,
-  type OwnedSummary,
-} from "@/lib/steam/api";
+import { getApiAchievements, getOwnedSummary, getProfileViaApi, type OwnedSummary } from "@/lib/steam/api";
 import {
   fetchProfileHtml,
   getAchievementsViaXml,
   getProfileViaXml,
   getSteamLevel,
   parseRecentGamesFromProfile,
+  type KeylessGameSeed,
 } from "@/lib/steam/keyless";
 import type { AchievementsResult, SteamData, SteamGame } from "@/lib/steam/types";
 
@@ -33,6 +28,14 @@ async function getAchievements(
     if (viaApi) return viaApi;
   }
   return getAchievementsViaXml(steamId, appid);
+}
+
+function formatLastPlayed(unixSeconds: number): string {
+  const date = new Date(unixSeconds * 1000);
+  const base = date.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  return date.getFullYear() === new Date().getFullYear()
+    ? base
+    : date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 }
 
 async function getFavouriteGame(
@@ -79,18 +82,30 @@ export async function getSteamData(): Promise<SteamData> {
   // The profile list is the true last-3-played ordering. The API only knows
   // games played in the last two weeks, so it enriches by appid instead of
   // driving the list (a game last played 3+ weeks ago would vanish).
-  const [apiPlaytimes, profileViaApi, owned] = await Promise.all([
-    apiKey ? getApiRecentPlaytimes(steamId, apiKey) : Promise.resolve(new Map()),
+  const [profileViaApi, owned] = await Promise.all([
     apiKey ? getProfileViaApi(steamId, apiKey) : Promise.resolve(null),
     apiKey ? getOwnedSummary(steamId, apiKey, FAVOURITE_APPID) : Promise.resolve(null),
   ]);
+  const apiPlaytimes = owned?.playtimes ?? new Map();
+
+  // With a key, the owned list ranked by last-played timestamp gives a true
+  // top four. Without one, the profile page seeds (three games) stand in.
+  const effectiveSeeds: KeylessGameSeed[] =
+    owned && owned.recent.length > 0
+      ? owned.recent.map((g) => ({
+          appid: g.appid,
+          htmlName: g.name,
+          hoursOnRecord: g.playtimeForever / 60,
+          lastPlayed: formatLastPlayed(g.lastPlayedUnix),
+        }))
+      : seeds;
   const profile = profileViaApi
     ? { ...profileViaApi, level: profileViaApi.level ?? (await getSteamLevel(html)) }
     : await getProfileViaXml(steamId, html);
   const favourite = await getFavouriteGame(steamId, apiKey, owned?.favouriteEntry);
 
   const games = await Promise.all(
-    seeds.map(async (seed) => {
+    effectiveSeeds.map(async (seed) => {
       const ach = await getAchievements(steamId, apiKey, seed.appid);
       const unlocked = ach.unlocked === 0 && ach.total === 0 && seed.htmlAchievements ? seed.htmlAchievements.unlocked : ach.unlocked;
       const total = ach.total === 0 && seed.htmlAchievements ? seed.htmlAchievements.total : ach.total;

@@ -4,19 +4,6 @@ import type { AchievementsResult, SteamProfile, SteamTopGame } from "@/lib/steam
 
 export const STEAM_REVALIDATE_SECONDS = 300; // 5 minutes
 
-const RecentGamesSchema = z.object({
-  response: z.object({
-    games: z.array(
-      z.object({
-        appid: z.number().int().positive(),
-        name: z.string(),
-        playtime_2weeks: z.number().int().min(0).optional(),
-        playtime_forever: z.number().int().min(0),
-      }),
-    ),
-  }),
-});
-
 const OwnedGamesSchema = z.object({
   response: z.object({
     game_count: z.number().int().min(0).optional(),
@@ -24,6 +11,7 @@ const OwnedGamesSchema = z.object({
       z.object({
         appid: z.number().int().positive(),
         name: z.string().optional(),
+        playtime_2weeks: z.number().int().min(0).optional(),
         playtime_forever: z.number().int().min(0),
         rtime_last_played: z.number().int().min(0).optional(),
       }),
@@ -86,23 +74,6 @@ function methodUrl(interfaceAndMethod: string, version: number, apiKey: string, 
   return `https://api.steampowered.com/${interfaceAndMethod}/v${version}/?${qs}`;
 }
 
-export async function getApiRecentPlaytimes(
-  steamId: string,
-  apiKey: string,
-): Promise<Map<number, { forever: number; twoWeeks: number }>> {
-  const map = new Map<number, { forever: number; twoWeeks: number }>();
-  const recent = await fetchJson(
-    methodUrl("IPlayerService/GetRecentlyPlayedGames", 1, apiKey, { steamid: steamId, count: "10" }),
-    { revalidateSeconds: STEAM_REVALIDATE_SECONDS },
-  );
-  const parsed = RecentGamesSchema.safeParse(recent);
-  if (!parsed.success) return map;
-  for (const g of parsed.data.response.games) {
-    map.set(g.appid, { forever: g.playtime_forever, twoWeeks: g.playtime_2weeks ?? 0 });
-  }
-  return map;
-}
-
 // GetPlayerAchievements returns internal apinames only; the schema endpoint
 // maps them to display names.
 async function getAchievementNames(apiKey: string, appid: number): Promise<Map<string, string>> {
@@ -143,6 +114,8 @@ export async function getApiAchievements(
 export interface OwnedSummary {
   count: number;
   top: SteamTopGame[];
+  recent: { appid: number; name: string; playtimeForever: number; playtime2Weeks: number; lastPlayedUnix: number }[];
+  playtimes: Map<number, { forever: number; twoWeeks: number }>;
   favouriteEntry?: { playtime_forever: number; rtime_last_played?: number };
 }
 
@@ -159,7 +132,19 @@ export async function getOwnedSummary(steamId: string, apiKey: string, favourite
     .slice(0, 3)
     .map((g) => ({ appid: g.appid, name: g.name ?? `App ${g.appid}`, playtimeMinutes: g.playtime_forever }));
   const fav = games.find((g) => g.appid === favouriteAppid);
-  return { count: parsed.data.response.game_count ?? games.length, top, favouriteEntry: fav };
+  const recent = games
+    .filter((g) => g.appid !== favouriteAppid && (g.rtime_last_played ?? 0) > 0)
+    .sort((a, b) => (b.rtime_last_played ?? 0) - (a.rtime_last_played ?? 0))
+    .slice(0, 4)
+    .map((g) => ({
+      appid: g.appid,
+      name: g.name ?? `App ${g.appid}`,
+      playtimeForever: g.playtime_forever,
+      playtime2Weeks: g.playtime_2weeks ?? 0,
+      lastPlayedUnix: g.rtime_last_played ?? 0,
+    }));
+  const playtimes = new Map(games.map((g) => [g.appid, { forever: g.playtime_forever, twoWeeks: g.playtime_2weeks ?? 0 }]));
+  return { count: parsed.data.response.game_count ?? games.length, top, recent, playtimes, favouriteEntry: fav };
 }
 
 export async function getProfileViaApi(steamId: string, apiKey: string): Promise<SteamProfile | null> {

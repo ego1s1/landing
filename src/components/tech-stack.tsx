@@ -95,7 +95,7 @@ export function TechStack() {
                   title={`${item.name} → ${item.url}`}
                   className="group inline-flex items-center gap-2 rounded-[5px] border border-[var(--th-border-subtle)]/20 bg-[var(--th-surface)] px-2.5 py-2 transition-colors hover:border-[var(--th-cyan)]/40 hover:bg-[var(--th-surface-alt)]"
                 >
-                  <span className="text-[19px] leading-none shrink-0" style={{ color: item.color }} aria-hidden>
+                  <span className="inline-flex w-[1.3em] shrink-0 items-center justify-center text-[19px] leading-none" style={{ color: item.color }} aria-hidden>
                     {item.icon}
                   </span>
                   <span className="text-[13px] font-medium leading-none text-[var(--th-text)] group-hover:text-[var(--th-cyan)]">
