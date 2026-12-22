@@ -34,7 +34,7 @@ function HeroHeaderRight() {
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5 text-[10px] text-[var(--th-green)]">
+    <span className="inline-flex items-center gap-1.5 text-[0.625rem] text-[var(--th-green)]">
       <span className="size-1.5 rounded-full bg-[var(--th-green)]" />
       ONLINE
     </span>
@@ -86,7 +86,7 @@ export function Hero({ contributionsSlot }: { contributionsSlot?: ReactNode }) {
                 {SITE_CONFIG.displayName}
               </h1>
             </div>
-            <p className="text-[10px] sm:text-xs font-semibold text-[var(--th-cyan)] tracking-wide leading-tight">
+            <p className="text-[0.625rem] sm:text-xs font-semibold text-[var(--th-cyan)] tracking-wide leading-tight">
               Upcoming Software Engineer Intern @ Honeywell Aerospace
             </p>
           </div>
@@ -113,8 +113,8 @@ export function Hero({ contributionsSlot }: { contributionsSlot?: ReactNode }) {
           {contributionsSlot ?? null}
         </div>
 
-        <div className="lg:col-span-6 space-y-1 text-[10px] lg:text-xs text-[var(--th-text-muted)] flex flex-col justify-center">
-          <div className="text-[var(--th-accent)] font-bold border-b border-[var(--th-border-subtle)] pb-1 flex justify-between text-[10px]">
+        <div className="lg:col-span-6 space-y-1 text-[0.625rem] lg:text-xs text-[var(--th-text-muted)] flex flex-col justify-center">
+          <div className="text-[var(--th-accent)] font-bold border-b border-[var(--th-border-subtle)] pb-1 flex justify-between text-[0.625rem]">
             <span>
               {SITE_CONFIG.shortName.toLowerCase()}@{SITE_CONFIG.username}
             </span>
@@ -129,7 +129,7 @@ export function Hero({ contributionsSlot }: { contributionsSlot?: ReactNode }) {
         </div>
       </div>
 
-      <div className="bg-[var(--th-surface-alt)]/80 px-3.5 py-1.5 flex items-center justify-between text-[10px] text-[var(--th-text-dim)] rounded-[2px]">
+      <div className="bg-[var(--th-surface-alt)]/80 px-3.5 py-1.5 flex items-center justify-between text-[10px] text-[var(--th-text-muted)] rounded-[2px]">
         <div className="flex items-center gap-3">
           <span className="bg-[var(--th-accent)] text-[var(--th-bg)] px-1.5 font-bold">NORMAL</span>
           <span className="text-[var(--th-cyan)]">hero.zsh</span>

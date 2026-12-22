@@ -67,20 +67,20 @@ export function TechStack() {
     >
       {/* header — single line, no clutter */}
       <div className="bg-[var(--th-surface)] border-b border-[var(--th-border-subtle)]/12 px-3 py-2 flex items-center justify-between">
-        <span className="flex items-center gap-2 text-[11px] tracking-wide">
+        <span className="flex items-center gap-2 text-[0.6875rem] tracking-wide">
           <span className="bg-[var(--th-green)] text-[var(--th-bg)] px-1.5 py-1 font-bold leading-none">STACK</span>
-          <span className="text-[var(--th-text-dim)] hidden sm:inline">ls -- {totalEntries} entries</span>
+          <span className="text-[var(--th-text-muted)] hidden sm:inline">ls -- {totalEntries} entries</span>
         </span>
-        <span className="text-[10px] text-[var(--th-text-dim)]/60 hidden sm:inline">hover • click → docs</span>
+        <span className="text-[0.6875rem] text-[var(--th-text-muted)] hidden sm:inline">hover • click → docs</span>
       </div>
 
       <div className="space-y-4 p-3 sm:p-4">
         {sections.map((section) => (
           <div key={section.title} className="space-y-2">
             <div className="flex items-center gap-2">
-              <span className="text-[12px] font-bold tracking-[0.14em] text-[var(--th-cyan)]/90">{section.title}</span>
+              <span className="text-[0.75rem] font-bold tracking-[0.14em] text-[var(--th-cyan)]/90">{section.title}</span>
               <span className="h-px flex-1 bg-[var(--th-border-subtle)]/15 hidden sm:block" />
-              <span className="text-[10px] text-[var(--th-text-dim)]/50 hidden sm:inline truncate">{section.prompt}</span>
+              <span className="text-[0.6875rem] text-[var(--th-text-dim)] hidden sm:inline truncate">{section.prompt}</span>
             </div>
 
             {/* Flowing chips: uniform height at every width, no ragged grid rows */}
@@ -95,10 +95,10 @@ export function TechStack() {
                   title={`${item.name} → ${item.url}`}
                   className="group inline-flex items-center gap-2 rounded-[5px] border border-[var(--th-border-subtle)]/20 bg-[var(--th-surface)] px-2.5 py-2 transition-colors hover:border-[var(--th-cyan)]/40 hover:bg-[var(--th-surface-alt)]"
                 >
-                  <span className="inline-flex w-[1.3em] shrink-0 items-center justify-center text-[19px] leading-none" style={{ color: item.color }} aria-hidden>
+                  <span className="inline-flex w-[1.3em] shrink-0 items-center justify-center text-[1.1875rem] leading-none" style={{ color: item.color }} aria-hidden>
                     {item.icon}
                   </span>
-                  <span className="text-[13px] font-medium leading-none text-[var(--th-text)] group-hover:text-[var(--th-cyan)]">
+                  <span className="text-[0.8125rem] font-medium leading-none text-[var(--th-text)] group-hover:text-[var(--th-cyan)]">
                     {item.name}
                   </span>
                 </a>

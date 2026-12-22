@@ -83,22 +83,22 @@ export default function WorkExperienceSection() {
               />
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                  <p className="min-w-0 text-[14px] leading-tight">
-                    <span className="font-bold text-[var(--th-text)]">{role.title}</span>{" "}
+                  <p className="min-w-0 text-[0.875rem] leading-tight">
+                    <span className="text-[1rem] font-bold text-[var(--th-text)]">{role.title}</span>{" "}
                     <span className="font-semibold text-[var(--th-accent)]">@ {role.company}</span>
                   </p>
                   <span
-                    className={`shrink-0 rounded border px-1.5 py-px text-[11px] font-bold tabular-nums ${
+                    className={`shrink-0 rounded border px-1.5 py-px text-[0.6875rem] font-bold tabular-nums ${
                       role.upcoming ? "border-[var(--th-yellow)]/50 text-[var(--th-yellow)]" : "border-[var(--th-border-subtle)]/40 text-[var(--th-cyan)]"
                     } bg-[var(--th-surface)]`}
                   >
                     {role.dates}
                   </span>
                 </div>
-                {role.meta && <p className="mt-0.5 text-[11px] text-[var(--th-text-dim)]">{role.meta}</p>}
+                {role.meta && <p className="mt-0.5 text-[0.75rem] text-[var(--th-text-muted)]">{role.meta}</p>}
                 <ul className="mt-1.5 space-y-1">
                   {role.points.map((point) => (
-                    <li key={point} className="flex gap-1.5 text-[13px] leading-5 text-[var(--th-text-muted)]">
+                    <li key={point} className="flex gap-1.5 text-[0.875rem] leading-6 text-[var(--th-text-muted)]">
                       <span className="shrink-0" style={{ color: role.color }}>▸</span>
                       <span>{point}</span>
                     </li>

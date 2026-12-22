@@ -86,7 +86,7 @@ export function Wallpaper() {
             initial={{ opacity: hasMounted ? 0 : 1 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: hasMounted ? 0.7 : 0, ease: [0.4, 0, 0.2, 1] }}
+            transition={{ duration: hasMounted ? 0.6 : 0, ease: [0.22, 1, 0.36, 1] }}
             className="absolute inset-0"
             style={{ backgroundColor: "var(--th-bg)" }}
           >
@@ -107,9 +107,9 @@ export function Wallpaper() {
             animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
             exit={{ opacity: 0, scale: reduceMotion ? 1 : 1.02, filter: reduceMotion ? "blur(0px)" : "blur(10px)" }}
             transition={{
-              opacity: { duration: reduceMotion ? 0 : 0.9, ease: [0.4, 0, 0.2, 1] },
-              scale: { duration: reduceMotion ? 0 : 1.1, ease: [0.4, 0, 0.2, 1] },
-              filter: { duration: reduceMotion ? 0 : 0.9, ease: [0.4, 0, 0.2, 1] },
+              opacity: { duration: reduceMotion ? 0 : 0.6, ease: [0.22, 1, 0.36, 1] },
+              scale: { duration: reduceMotion ? 0 : 1.0, ease: [0.22, 1, 0.36, 1] },
+              filter: { duration: reduceMotion ? 0 : 0.6, ease: [0.22, 1, 0.36, 1] },
             }}
             className="absolute inset-0 will-change-transform"
           >
@@ -118,7 +118,7 @@ export function Wallpaper() {
               className="absolute inset-0 overflow-hidden"
               initial={{ scale: reduceMotion ? 1 : 1.06 }}
               animate={{ scale: reduceMotion ? 1 : 1.04 }}
-              transition={{ duration: reduceMotion ? 0 : 1.2, ease: [0.4, 0, 0.2, 1] }}
+              transition={{ duration: reduceMotion ? 0 : 1.1, ease: [0.22, 1, 0.36, 1] }}
               style={{ willChange: "transform" }}
             >
               <Image

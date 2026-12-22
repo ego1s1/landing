@@ -331,35 +331,30 @@ body::-webkit-scrollbar {
   }
 }
 
-/* Theme switch: smooth crossfade of the whole page around the variable
-   swap (driven by document.startViewTransition in theme-context). */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 0.45s;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
+/* Theme switch: sequenced dissolve. The outgoing snapshot fades and
+   softens first; the incoming one resolves from blur right behind it, so
+   the two never sit at full opacity on top of each other. */
 ::view-transition-old(root) {
-  animation-name: theme-fade-out;
+  animation: theme-exit 0.25s ease-in both;
 }
 
 ::view-transition-new(root) {
-  animation-name: theme-fade-in;
+  animation: theme-enter 0.4s ease-out 0.18s both;
 }
 
-@keyframes theme-fade-out {
+@keyframes theme-exit {
   to {
     opacity: 0;
     filter: blur(6px);
-    transform: scale(0.995);
+    transform: scale(0.997);
   }
 }
 
-@keyframes theme-fade-in {
+@keyframes theme-enter {
   from {
     opacity: 0;
     filter: blur(6px);
-    transform: scale(1.005);
+    transform: scale(1.003);
   }
 }
 

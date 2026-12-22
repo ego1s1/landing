@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import { useWindowContext, WINDOW_IDS } from "@/components/window-context";
 import type { WindowId } from "@/components/window-context";
-import { useTheme } from "@/components/theme-context";
 import { TrafficLights } from "@/components/ui/traffic-lights";
 import { cn } from "@/lib/utils";
 
@@ -48,7 +47,6 @@ export function WindowShell({
   headerClickableWhenMinimized = false,
 }: WindowShellProps) {
   const { windows, registerWindow, restoreWindow } = useWindowContext();
-  const { theme } = useTheme();
   const sectionRef = useRef<HTMLElement>(null);
 
   // Staggered entrance per window, replayed on every theme switch. WAAPI
@@ -69,18 +67,41 @@ export function WindowShell({
 
   const staggerIndex = Math.max(0, WINDOW_IDS.indexOf(id));
 
-  // First load: windows cascade in page order.
+  // First load: windows already in view cascade in page order. Windows
+  // below the fold hold a paused entrance (fill backwards = opacity 0)
+  // that plays the moment they scroll into view, so the cascade is seen
+  // instead of spent unseen during load.
   useEffect(() => {
-    playEntrance(staggerIndex * 90, 16, 500);
+    const el = sectionRef.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const rect = el.getBoundingClientRect();
+    const inView = rect.bottom > 0 && rect.top < window.innerHeight;
+    if (inView || typeof IntersectionObserver === "undefined") {
+      playEntrance(staggerIndex * 90, 14, 550);
+      return;
+    }
+    el.getAnimations().forEach((a) => a.cancel());
+    const anim = el.animate(
+      [
+        { opacity: 0, transform: "translateY(14px)" },
+        { opacity: 1, transform: "translateY(0)" },
+      ],
+      { duration: 550, delay: Math.min(staggerIndex * 40, 240), easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "backwards" },
+    );
+    anim.pause();
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          anim.play();
+          io.disconnect();
+        }
+      },
+      { threshold: 0, rootMargin: "0px 0px -8% 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
   }, [playEntrance, staggerIndex]);
-
-  // Theme switch: replay a quicker cascade under the dissolve sweep.
-  const prevThemeId = useRef(theme.id);
-  useEffect(() => {
-    if (prevThemeId.current === theme.id) return;
-    prevThemeId.current = theme.id;
-    playEntrance(staggerIndex * 45, 8, 380);
-  }, [theme.id, playEntrance, staggerIndex]);
 
   useEffect(() => {
     registerWindow(
@@ -113,7 +134,7 @@ export function WindowShell({
       id={id}
       aria-label={title}
       className={cn(
-        "grid w-full bg-[var(--th-surface)] border border-[var(--th-border)] rounded-[4px] overflow-hidden font-mono origin-left transition-[transform,opacity,grid-template-rows,border-color] duration-300 ease-out motion-reduce:transition-none",
+        "grid w-full bg-[var(--th-surface)] border border-[var(--th-border)] rounded-[4px] overflow-hidden font-mono origin-left transition-[transform,opacity,grid-template-rows,border-color] duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
         // softer, diffused shadow to complement wallpaper blur — not the old hard pixel 3px
         "shadow-[0_10px_30px_rgba(0,0,0,0.32),0_2px_8px_rgba(0,0,0,0.22),0_0_0_1px_color-mix(in_srgb,var(--th-border)_12%,transparent)]",
         isClosed
@@ -166,7 +187,7 @@ export function WindowShell({
         inert={isCollapsed || undefined}
         aria-hidden={isCollapsed || undefined}
         className={cn(
-          "grid min-h-0 overflow-hidden transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none",
+          "grid min-h-0 overflow-hidden transition-[grid-template-rows] duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
           isCollapsed ? "[grid-template-rows:0fr]" : "[grid-template-rows:1fr]"
         )}
       >

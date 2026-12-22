@@ -75,11 +75,11 @@ export function GitHubContributionsSkeleton() {
     <div className="flex flex-col h-full overflow-hidden">
       <div className="flex items-end justify-between px-1.5 py-1.5 font-mono shrink-0">
         <span className="flex items-baseline gap-1.5">
-          <span className="text-[var(--th-green)] text-[11px]">▣</span>
+          <span className="text-[var(--th-green)] text-[0.6875rem]">▣</span>
           <span className="h-[19px] w-14 rounded bg-[var(--th-surface-alt)] animate-pulse" aria-hidden />
           <span className="h-3 w-24 rounded bg-[var(--th-surface-alt)] animate-pulse" aria-hidden />
         </span>
-        <span className="text-[9px] text-[var(--th-text-dim)] shrink-0 ml-2">@{SITE_CONFIG.githubUsername} ↗</span>
+        <span className="text-[0.6875rem] text-[var(--th-text-muted)] shrink-0 ml-2">@{SITE_CONFIG.githubUsername} ↗</span>
       </div>
       <div className="flex-1 flex items-center px-1 py-1 overflow-hidden">
         <div className="flex gap-1 w-full opacity-60 animate-pulse" aria-hidden style={{ minWidth: GH_CONTRIB_WEEKS * 12 }}>
@@ -92,8 +92,8 @@ export function GitHubContributionsSkeleton() {
           ))}
         </div>
       </div>
-      <div className="flex items-center justify-between px-1.5 py-1 text-[9px] font-mono text-[var(--th-text-dim)] border-t border-[var(--th-border-subtle)]/15 shrink-0">
-        <span className="flex items-center gap-1 text-[8px]">
+      <div className="flex items-center justify-between px-1.5 py-1 text-[0.6875rem] font-mono text-[var(--th-text-muted)] border-t border-[var(--th-border-subtle)]/15 shrink-0">
+        <span className="flex items-center gap-1 text-[0.6875rem]">
           Less
           <span className="flex items-center gap-0.5 ml-1">
             <span className={`size-2 rounded-[1px] ${levelClass(0)}`} />
@@ -104,7 +104,7 @@ export function GitHubContributionsSkeleton() {
           </span>
           <span className="ml-0.5">More</span>
         </span>
-        <span className="text-[8px] hidden sm:inline">scroll →</span>
+        <span className="text-[0.6875rem]">swipe / scroll →</span>
       </div>
     </div>
   );
@@ -191,11 +191,21 @@ export function GitHubContributions({ initialData }: { initialData?: Contributio
     if (el && pinnedToEnd.current) el.scrollLeft = el.scrollWidth;
   }, [days]);
 
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+
   const handleGridScroll = () => {
     const el = gridRef.current;
     if (!el) return;
     pinnedToEnd.current = el.scrollWidth - el.scrollLeft - el.clientWidth < 8;
+    setCanScrollLeft(el.scrollLeft > 4);
+    setCanScrollRight(el.scrollLeft < el.scrollWidth - el.clientWidth - 4);
   };
+
+  useEffect(() => {
+    handleGridScroll();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [days]);
 
   // Every path that sets `days` already slices to the last GH_CONTRIB_DAYS,
   // so no second cap against a poisoned cache is needed here.
@@ -217,23 +227,31 @@ export function GitHubContributions({ initialData }: { initialData?: Contributio
       {/* Header — compact */}
       <div className="flex items-end justify-between px-1.5 py-1.5 font-mono shrink-0">
         <span className="flex items-baseline gap-1.5 min-w-0">
-          <span className="shrink-0 text-[var(--th-green)] text-[11px]">▣</span>
-          <span className="shrink-0 text-[19px] leading-none font-bold tabular-nums text-[var(--th-green)]">{totalValue}</span>
-          <span className="shrink-0 text-[11px] font-semibold text-[var(--th-text)]">contributions</span>
-          <span className="hidden text-[10px] text-[var(--th-text-dim)] sm:inline">· 1y</span>
+          <span className="shrink-0 text-[var(--th-green)] text-[0.6875rem]">▣</span>
+          <span className="shrink-0 text-[1.1875rem] leading-none font-bold tabular-nums text-[var(--th-green)]">{totalValue}</span>
+          <span className="shrink-0 text-[0.6875rem] font-semibold text-[var(--th-text)]">contributions</span>
+          <span className="hidden text-[0.6875rem] text-[var(--th-text-muted)] sm:inline">· 1y</span>
         </span>
         <a
           href={SITE_CONFIG.github}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-[9px] text-[var(--th-text-dim)] hover:text-[var(--th-cyan)] underline decoration-dotted underline-offset-2 shrink-0 ml-2"
+          className="text-[0.6875rem] text-[var(--th-text-muted)] hover:text-[var(--th-cyan)] underline decoration-dotted underline-offset-2 shrink-0 ml-2"
         >
           @{SITE_CONFIG.githubUsername} ↗
         </a>
       </div>
 
       {/* Grid — horizontally scrollable, 52w, starts at 1y ago — scrollbar hidden by default */}
-      <div ref={gridRef} onScroll={handleGridScroll} className="flex-1 flex items-center px-1 py-1 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+      <div
+        ref={gridRef}
+        onScroll={handleGridScroll}
+        className="flex-1 flex items-center px-1 py-1 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+        style={{
+          WebkitMaskImage: `linear-gradient(to right, ${canScrollLeft ? "transparent" : "black"} 0, black ${canScrollLeft ? 28 : 0}px, black calc(100% - ${canScrollRight ? 28 : 0}px), ${canScrollRight ? "transparent" : "black"} 100%)`,
+          maskImage: `linear-gradient(to right, ${canScrollLeft ? "transparent" : "black"} 0, black ${canScrollLeft ? 28 : 0}px, black calc(100% - ${canScrollRight ? 28 : 0}px), ${canScrollRight ? "transparent" : "black"} 100%)`,
+        }}
+      >
         {loading && !days ? (
           <div className="flex gap-1 w-full opacity-60 animate-pulse" style={{ minWidth: GH_CONTRIB_WEEKS * 12 }}>
             {Array.from({ length: GH_CONTRIB_WEEKS }).map((_, wi) => (
@@ -267,8 +285,8 @@ export function GitHubContributions({ initialData }: { initialData?: Contributio
       </div>
 
       {/* Footer — legend, no cached text */}
-      <div className="flex items-center justify-between px-1.5 py-1 text-[9px] font-mono text-[var(--th-text-dim)] border-t border-[var(--th-border-subtle)]/15 shrink-0">
-        <span className="flex items-center gap-1 text-[8px]">
+      <div className="flex items-center justify-between px-1.5 py-1 text-[0.6875rem] font-mono text-[var(--th-text-muted)] border-t border-[var(--th-border-subtle)]/15 shrink-0">
+        <span className="flex items-center gap-1 text-[0.6875rem]">
           Less
           <span className="flex items-center gap-0.5 ml-1">
             <span className={`size-2 rounded-[1px] ${levelClass(0)}`} />
@@ -279,7 +297,7 @@ export function GitHubContributions({ initialData }: { initialData?: Contributio
           </span>
           <span className="ml-0.5">More</span>
         </span>
-        <span className="text-[8px] hidden sm:inline">scroll →</span>
+        <span className="text-[0.6875rem]">swipe / scroll →</span>
       </div>
     </div>
   );

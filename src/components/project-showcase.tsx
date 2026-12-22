@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Github, FolderGit2, ChevronRight, ChevronDown } from "lucide-react";
+import { Github, FolderGit2, ChevronRight } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { SITE_CONFIG } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -23,14 +23,14 @@ const projects: Project[] = [
   {
     name: "mori",
     event: "0.1.x released",
-    description: "Comic reader for Android. Opens CBZ, CBR, CB7, and CBT files in place",
+    description: "Private comic reader. No account, no ads, no tracking, offline",
     verbose:
       [
-        "Reads **CBZ, CBR, CB7, and CBT** comics from a folder you pick. Your files **never move or get copied**.",
+        "**No account, no ads, no tracking**, and it works **fully offline**. Your files **never move or get copied**.",
+        "Reads **CBZ, CBR, CB7, and CBT** comics from a folder you pick.",
         "Reader has **tap zones**, **volume key paging**, and **double tap zoom** anchored where you tapped.",
         "**Page spreads** for wide art, **bookmarks**, and per book progress, so you pick up where you stopped.",
         "Stats tab tracks **reading time**, **day streaks**, and your **most read titles**.",
-        "**No account, no ads, no tracking**, and it works **fully offline**.",
       ],
     tags: ["android", "kotlin", "jetpackcompose", "material3", "comics", "offline"],
     url: `${SITE_CONFIG.github}/mori`,
@@ -42,13 +42,15 @@ const projects: Project[] = [
   {
     name: "iridium",
     event: "0.1.0 alpha",
-    description: "EPUB reader for Android that reads your books where they already are",
+    description: "Clean ad-free EPUB reader with dictionary and full-text search",
     verbose:
       [
-        "Reads **EPUB** books **in place**. Grant a folder once through the Android storage picker, and it indexes covers, contents, and chapter text on your device.",
+        "**Clean Material 3 Expressive UI**, **no ads**, and **open source**. Your books and reading data stay on your device.",
+        "Reads **EPUB** books **in place** through the Android storage picker, indexed on device.",
         "Paged reader with **tap zones**, **volume key paging**, a progress slider, and **text size and alignment controls**.",
         "**Five reading themes** set per book, from light and sepia to pitch black.",
-        "Highlight in **six colors**, attach notes, and **search the full text** of every book you own.",
+        "**Built-in dictionary** and **full-text search inside every book** you own, not just titles.",
+        "Highlight in **six colors** and attach notes that stay on your phone.",
         "Progress, highlights, and bookmarks **stay on your phone**.",
       ],
     tags: ["android", "kotlin", "epub", "ereader", "jetpackcompose", "offline"],
@@ -61,10 +63,10 @@ const projects: Project[] = [
   {
     name: "treez",
     event: "Personal project",
-    description: "Prints a folder as a tree. Written in Zig, three source files",
+    description: "Learning Zig by building a small tree command for your folders",
     verbose:
       [
-        "Prints a folder as a **tree**, like the Unix tree command, but smaller and written in **Zig**.",
+        "A **fun way to learn Zig fundamentals**. Prints a folder as a **tree**, like the Unix tree command, but smaller.",
         "Walks directories on its own and stops at a **depth you set**.",
         "Optional **colored output** for directories and files.",
         "Usage is **treez <path>**, plus an optional **y or n** color flag.",
@@ -80,10 +82,10 @@ const projects: Project[] = [
   {
     name: "file-repo",
     event: "Kotak Life",
-    description: "Document vault for Kotak Life, with access control and smart search",
+    description: "Built at Kotak Life during my internship for the IT Apps team",
     verbose:
       [
-        "Built at **Kotak Life** for the **IT Apps** team.",
+        "Built during my **internship at Kotak Life** for the **IT Apps** team, to enterprise standards.",
         "Every file sits behind **role based permissions** and **presigned upload links**.",
         "**Redis workers** index each file, so search matches **meaning**, not just words.",
         "Every view and download goes into an **audit log**.",
@@ -98,14 +100,14 @@ const projects: Project[] = [
   {
     name: "shell-assist",
     event: "Hacksagon '25 Winner",
-    description: "Describe a command in plain English. It writes the command and checks it first",
+    description: "Built at Hacksagon '25 from forgetting flags. It won.",
     verbose:
       [
-        "Takes a **plain English sentence** and turns it into a shell command with a **local Ollama model**.",
+        "It started as frustration at **IEEE Hacksagon 2025**. I kept forgetting flags for rare commands, so I built this and it **won**.",
+        "You describe the command in a **plain English sentence** and it writes a validated shell command with a **local Ollama model**.",
         "Nothing leaves your machine. It runs **fully offline**.",
         "Parses the command as an **AST** and **refuses anything unsafe**.",
         "Shows a **dry run** before anything executes.",
-        "Won **IEEE Hacksagon 2025**.",
       ],
     tags: ["python", "ollama", "cli", "ai", "bash", "opensource"],
     url: `${SITE_CONFIG.github}/shell-assist`,
@@ -117,10 +119,10 @@ const projects: Project[] = [
   {
     name: "gate-entry",
     event: "SAIL · RDCIS",
-    description: "Gate entry for SAIL plant employees. Tracks who is in and who is out",
+    description: "Plant entry records security staff can trust, fully tracked",
     verbose:
       [
-        "Tracks employees entering and leaving the **SAIL RDCIS plant**.",
+        "Movement records **security staff can trust** for employees entering and leaving the **SAIL RDCIS plant**.",
         "Central database with **sign in and sign out flows** and reports for compliance checks.",
         "Auth layer is **ready for RFID**, so a card reader can replace manual entry later without changing the tracking side.",
       ],
@@ -134,7 +136,7 @@ const projects: Project[] = [
   {
     name: "yatragpt",
     event: "Finova 2nd",
-    description: "Travel planner that builds an itinerary around what you like",
+    description: "Built by a team of four in 24 hours at Finova. Finished second.",
     verbose:
       [
         "Built by a **team of four in 24 hours** at the **Finova** hackathon.",
@@ -202,11 +204,11 @@ export function ProjectShowcase() {
                     onClick={() => setExpanded(isExpanded ? null : project.name)}
                     className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded border border-[var(--th-border-subtle)] bg-[var(--th-surface)] text-[var(--th-cyan)] transition-colors hover:border-[var(--th-accent)] hover:text-[var(--th-text)]"
                   >
-                    {isExpanded ? <ChevronDown className="size-3" /> : <ChevronRight className="size-3" />}
+                    <ChevronRight className={`size-3 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${isExpanded ? "rotate-90" : ""}`} />
                   </button>
 
                   <span
-                    className="w-7 shrink-0 text-center text-[20px] leading-none"
+                    className="w-7 shrink-0 text-center text-[1.25rem] leading-none"
                     style={{ color: project.color }}
                     aria-hidden
                   >
@@ -214,24 +216,24 @@ export function ProjectShowcase() {
                   </span>
 
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-2">
                       <a
                         href={project.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="truncate text-[16px] font-bold"
+                        className="truncate text-[1rem] font-bold"
                         style={{ color: project.color }}
                       >
                         {project.name}
                       </a>
-                      <span className="shrink-0 rounded border border-[var(--th-border-subtle)]/40 bg-[var(--th-bg)] px-2 py-0.5 text-[10px] text-[var(--th-yellow)]">
+                      <span className="shrink-0 rounded border border-[var(--th-border-subtle)]/40 bg-[var(--th-bg)] px-2 py-0.5 text-[0.625rem] text-[var(--th-yellow)]">
                         {project.event}
                       </span>
                     </div>
                     <p className="line-clamp-2 text-sm leading-5 text-[var(--th-text-muted)] sm:line-clamp-1">{project.description}</p>
                   </div>
 
-                  <span className="hidden shrink-0 items-center gap-1.5 text-[12px] text-[var(--th-text-dim)] sm:flex">
+                  <span className="hidden shrink-0 items-center gap-1.5 text-[0.75rem] text-[var(--th-text-muted)] sm:flex">
                     <LangDot color={project.color} />
                     {project.lang}
                   </span>
@@ -251,7 +253,7 @@ export function ProjectShowcase() {
                   inert={!isExpanded || undefined}
                   aria-hidden={!isExpanded || undefined}
                   className={cn(
-                    "grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none",
+                    "grid transition-[grid-template-rows] duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
                     isExpanded ? "[grid-template-rows:1fr]" : "[grid-template-rows:0fr]",
                   )}
                 >
@@ -270,7 +272,7 @@ export function ProjectShowcase() {
                         </ul>
                         <div className="flex flex-wrap gap-x-2 gap-y-1">
                           {project.tags.map((tag) => (
-                            <span key={tag} className="text-[12px] font-semibold text-[var(--th-cyan)]">
+                            <span key={tag} className="text-[0.75rem] font-semibold text-[var(--th-cyan)]">
                               #{tag}
                             </span>
                           ))}
@@ -284,14 +286,14 @@ export function ProjectShowcase() {
           })}
         </div>
 
-        <div className="flex items-center gap-2 bg-[var(--th-surface)] px-3 py-2 text-[11px] font-mono border-t border-[var(--th-border-subtle)]/20">
+        <div className="flex items-center gap-2 bg-[var(--th-surface)] px-3 py-2 text-[10px] font-mono border-t border-[var(--th-border-subtle)]/20">
           <span className="text-[var(--th-green)]">✓</span>
-          <span className="text-[var(--th-text-dim)]">{projects.length} projects</span>
+          <span className="text-[var(--th-text-muted)]">{projects.length} projects</span>
           <span className="text-[var(--th-border-subtle)]">·</span>
-          <span className="text-[var(--th-text-dim)] hidden sm:inline">press</span>
+          <span className="text-[var(--th-text-muted)] hidden sm:inline">press</span>
           <span className="bg-[var(--th-surface-alt)] border border-[var(--th-border-subtle)] px-1 py-0 rounded text-[9px] text-[var(--th-cyan)]">↵</span>
-          <span className="text-[var(--th-text-dim)] hidden sm:inline">to open</span>
-          <span className="ml-auto text-[var(--th-text-dim)] hidden md:inline"> main · telescope.nvim</span>
+          <span className="text-[var(--th-text-muted)] hidden sm:inline">to open</span>
+          <span className="ml-auto text-[var(--th-text-muted)] hidden md:inline"> main · telescope.nvim</span>
         </div>
       </div>
     </Card>

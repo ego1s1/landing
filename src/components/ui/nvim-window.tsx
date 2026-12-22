@@ -8,17 +8,31 @@ import { NVIM_FILLER_MIN_LINES } from "@/lib/constants";
 // source lines, the same way it does in an editor.
 export const nvimMarkdownComponents: Components = {
   h1: ({ children }) => (
-    <div className="text-[var(--th-text)] font-bold text-[15px] leading-6">{children}</div>
+    <div className="text-[var(--th-text)] font-bold text-[1.25rem] leading-7">{children}</div>
   ),
   h3: ({ children }) => (
-    <div className="text-[var(--th-text)] font-bold text-[14px] leading-6">{children}</div>
+    <div className="text-[var(--th-text)] font-bold text-[1rem] leading-6">{children}</div>
   ),
   p: ({ children }) => (
-    <div className="text-[var(--th-text-muted)] text-[14px] leading-6">{children}</div>
+    <div className="text-[var(--th-text-muted)] text-[0.875rem] leading-6">{children}</div>
   ),
-  strong: ({ children }) => (
-    <strong className="text-[var(--th-text)] font-bold">{children}</strong>
-  ),
+  // Bold phrases are key info; color them by idea so the eye can sort the
+  // paragraph at a glance. Unmatched phrases stay plain bright text.
+  strong: ({ children }) => {
+    const text = String(children);
+    const color = /zig|systems programming|comptime/i.test(text)
+      ? "text-[var(--th-yellow)]"
+      : /treez/i.test(text)
+        ? "text-[var(--th-purple)]"
+        : /embedded|hardware|microcontroller/i.test(text)
+          ? "text-[var(--th-green)]"
+          : /ece|mit manipal/i.test(text)
+            ? "text-[var(--th-cyan)]"
+            : /guitar|gym|anime|metal/i.test(text)
+              ? "text-[var(--th-red)]"
+              : "text-[var(--th-text)]";
+    return <strong className={`${color} font-bold`}>{children}</strong>;
+  },
   em: ({ children }) => (
     <em className="text-[var(--th-text-muted)] italic">{children}</em>
   ),
@@ -38,18 +52,18 @@ export const nvimMarkdownComponents: Components = {
   },
   hr: () => <hr className="border-[var(--th-border-subtle)]/20 mt-[11px]" />,
   blockquote: ({ children }) => (
-    <blockquote className="border-l border-[var(--th-border-subtle)] pl-3 text-[var(--th-text-dim)] italic text-[14px] leading-6">
+    <blockquote className="border-l border-[var(--th-border-subtle)] pl-3 text-[var(--th-text-dim)] italic text-[0.875rem] leading-6">
       {children}
     </blockquote>
   ),
   code: ({ children }) => (
-    <code className="bg-[var(--th-surface)] text-[var(--th-text)] px-1 py-0.5 rounded text-[12px] border border-[var(--th-border-subtle)]/30">
+    <code className="bg-[var(--th-surface)] text-[var(--th-text)] px-1 py-0.5 rounded text-[0.75rem] border border-[var(--th-border-subtle)]/30">
       {children}
     </code>
   ),
   ul: ({ children }) => <ul className="list-disc list-inside marker:text-[var(--th-text-dim)]">{children}</ul>,
   li: ({ children }) => (
-    <li className="text-[14px] leading-5 text-[var(--th-text-muted)]">{children}</li>
+    <li className="text-[0.875rem] leading-5 text-[var(--th-text-muted)]">{children}</li>
   ),
 };
 
@@ -69,7 +83,7 @@ export function NvimWindow({ content, fileName, cursorLine = 3 }: NvimWindowProp
   return (
     <div className="bg-[var(--th-bg)] overflow-hidden">
       {/* Editor — vanilla, no winbar */}
-      <div className="py-2.5 font-mono text-[14px] leading-6">
+      <div className="py-2.5 font-mono text-[0.875rem] leading-6">
         {lines.map((line, i) => {
           const n = i + 1;
           const isCursor = n === cursorLine;
@@ -78,7 +92,7 @@ export function NvimWindow({ content, fileName, cursorLine = 3 }: NvimWindowProp
             <div key={n} className={`flex items-start ${isBlank ? "h-3" : ""}`}>
               <span
                 aria-hidden
-                className={`w-[26px] sm:w-[34px] shrink-0 select-none border-r border-[var(--th-border-subtle)]/20 pr-2 text-right text-[var(--th-text-dim)]/60 ${isBlank ? "text-[10px] leading-3" : "text-[12px] leading-6"} ${isCursor ? "text-[var(--th-text)] font-medium" : ""}`}
+                className={`w-[26px] sm:w-[34px] shrink-0 select-none border-r border-[var(--th-border-subtle)]/20 pr-2 text-right text-[var(--th-text-muted)]/80 ${isBlank ? "text-[0.625rem] leading-3" : "text-[0.75rem] leading-6"} ${isCursor ? "text-[var(--th-text)] font-medium" : ""}`}
               >
                 {n}
               </span>
@@ -96,7 +110,7 @@ export function NvimWindow({ content, fileName, cursorLine = 3 }: NvimWindowProp
         })}
         {Array.from({ length: fillerCount }).map((_, i) => (
           <div key={`filler-${i}`} className="flex items-start" aria-hidden>
-            <span className="w-[26px] sm:w-[34px] shrink-0 select-none border-r border-[var(--th-border-subtle)]/20 pr-2 text-right text-[12px] leading-6 text-[var(--th-border-subtle)]/20">
+            <span className="w-[26px] sm:w-[34px] shrink-0 select-none border-r border-[var(--th-border-subtle)]/20 pr-2 text-right text-[0.75rem] leading-6 text-[var(--th-border-subtle)]/20">
               ~
             </span>
             <span className="px-3 sm:px-4">{"\u00A0"}</span>

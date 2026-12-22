@@ -30,7 +30,7 @@ function regionName(code: string | undefined): string | undefined {
   }
 }
 
-const RANK_COLORS = ["text-[var(--th-yellow)]", "text-[var(--th-cyan)]", "text-[var(--th-green)]"];
+const RANK_COLORS = ["text-[var(--th-text-muted)]", "text-[var(--th-text-muted)]", "text-[var(--th-text-muted)]"];
 
 function SteamProfileStrip({
   profile,
@@ -65,7 +65,7 @@ function SteamProfileStrip({
           {profile.level !== undefined && (
             <span
               title={`Steam level ${profile.level}`}
-              className="absolute -right-1.5 -bottom-1 flex size-6 items-center justify-center rounded-full border-2 border-[var(--th-accent)] bg-[var(--th-surface)] text-[11px] font-bold text-[var(--th-accent)] tabular-nums"
+              className="absolute -right-1.5 -bottom-1 flex size-6 items-center justify-center rounded-full border-2 border-[var(--th-accent)] bg-[var(--th-surface)] text-[0.6875rem] font-bold text-[var(--th-accent)] tabular-nums"
             >
               {profile.level}
             </span>
@@ -76,26 +76,26 @@ function SteamProfileStrip({
             href={profile.profileUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[20px] leading-tight font-bold text-[var(--th-text)] hover:text-[var(--th-cyan)]"
+            className="text-[1.25rem] leading-tight font-bold text-[var(--th-text)] hover:text-[var(--th-cyan)]"
           >
             {profile.personaName}{" "}
-            <span className="align-middle text-[12px] font-bold text-[var(--th-cyan)]">↗ steam</span>
+            <span className="align-middle text-[0.75rem] font-bold text-[var(--th-cyan)]">↗ steam</span>
           </a>
-          <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-[var(--th-text-muted)]">
+          <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.75rem] text-[var(--th-text-muted)]">
             {profile.location && regionName(profile.location) && (
               <span className="inline-flex items-center gap-1.5">
-                <span className="inline-flex w-[1.2em] justify-center text-[13px] text-[var(--th-cyan)]">󰍅</span>
+                <span className="inline-flex w-[1.2em] justify-center text-[0.8125rem] text-[var(--th-text-muted)]">󰍅</span>
                 {regionName(profile.location)}
               </span>
             )}
             {joined && (
               <span className="inline-flex items-center gap-1.5">
-                <span className="inline-flex w-[1.2em] justify-center text-[13px] text-[var(--th-purple)]">󰃬</span>
+                <span className="inline-flex w-[1.2em] justify-center text-[0.8125rem] text-[var(--th-text-muted)]">󰃬</span>
                 {joined}
               </span>
             )}
           </p>
-          <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px]">
+          <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.75rem]">
             <span className="inline-flex items-center gap-1.5">
               <span className={`size-2 rounded-full ${profile.isOnline ? "bg-[var(--th-green)]" : "bg-[var(--th-red)]/70"}`} />
               <span className={`font-bold ${profile.isOnline ? "text-[var(--th-green)]" : "text-[var(--th-text-muted)]"}`}>
@@ -104,8 +104,8 @@ function SteamProfileStrip({
             </span>
             {gamesOwned !== undefined && (
               <span className="inline-flex items-center gap-1.5 text-[var(--th-text-muted)]">
-                <span className="inline-flex w-[1.2em] justify-center text-[13px] text-[var(--th-accent)]">󰇛</span>
-                <span className="font-bold text-[var(--th-accent)] tabular-nums">{gamesOwned}</span> games
+                <span className="inline-flex w-[1.2em] justify-center text-[0.8125rem] text-[var(--th-text-muted)]">󰇛</span>
+                <span className="font-bold text-[var(--th-text)] tabular-nums">{gamesOwned}</span> games
               </span>
             )}
           </p>
@@ -113,14 +113,14 @@ function SteamProfileStrip({
       </div>
       {topGames.length > 0 && (
         <div className="shrink-0 border-t border-[var(--th-border-subtle)]/20 pt-3 sm:w-[240px] sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4">
-          <p className="mb-1.5 flex items-center gap-1.5 text-[10px] font-bold tracking-[0.18em] text-[var(--th-yellow)]">
-            <span className="text-[13px]">󰧖</span> MOST_PLAYED_
+          <p className="mb-1.5 flex items-center gap-1.5 text-[0.625rem] font-bold tracking-[0.18em] text-[var(--th-text-muted)]">
+            <span className="text-[0.8125rem]">󰧖</span> MOST_PLAYED_
           </p>
           {topGames.map((game, i) => (
-            <p key={game.appid} className="flex items-baseline gap-2 text-[12px] leading-5">
+            <p key={game.appid} className="flex items-baseline gap-2 text-[0.75rem] leading-5">
               <span className={`font-bold tabular-nums ${RANK_COLORS[i] ?? "text-[var(--th-text-dim)]"}`}>#{i + 1}</span>
               <span className="max-w-[180px] truncate text-[var(--th-text-muted)]">{game.name}</span>
-              <span className={`shrink-0 text-[13px] font-bold tabular-nums ${RANK_COLORS[i] ?? ""}`}>
+              <span className="shrink-0 text-[0.8125rem] font-bold text-[var(--th-text)] tabular-nums">
                 {formatHours(game.playtimeMinutes)}
               </span>
             </p>
@@ -133,7 +133,7 @@ function SteamProfileStrip({
 
 function PlaytimeStat({ game, featured = false }: { game: SteamGame; featured?: boolean }) {
   if (game.playtimeForeverMinutes === null) {
-    return <span className="text-[11px] text-[var(--th-text-dim)]">playtime n/a</span>;
+    return <span className="text-[0.6875rem] text-[var(--th-text-dim)]">playtime n/a</span>;
   }
   const hours =
     game.playtimeForeverMinutes < 60
@@ -142,8 +142,8 @@ function PlaytimeStat({ game, featured = false }: { game: SteamGame; featured?: 
   const color = featured ? "text-[var(--th-yellow)]" : "text-[var(--th-accent)]";
   return (
     <span className={`leading-none font-bold tabular-nums ${color}`}>
-      <span className={featured ? "text-[40px]" : "text-[24px]"}>{hours.value}</span>
-      <span className="ml-0.5 text-[14px] opacity-70">{hours.unit}</span>
+      <span className={featured ? "text-[2.5rem]" : "text-[1.5rem]"}>{hours.value}</span>
+      <span className="ml-0.5 text-[0.875rem] opacity-70">{hours.unit}</span>
     </span>
   );
 }
@@ -151,26 +151,26 @@ function PlaytimeStat({ game, featured = false }: { game: SteamGame; featured?: 
 function AchievementBar({ game, reserveUnlockSpace = false }: { game: SteamGame; reserveUnlockSpace?: boolean }) {
   const pct = game.achievementsTotal > 0 ? Math.round((game.achievementsUnlocked / game.achievementsTotal) * 100) : 0;
   if (game.achievementsTotal === 0) {
-    return <span className="text-[11px] text-[var(--th-text-dim)]">no achievements</span>;
+    return <span className="text-[0.6875rem] text-[var(--th-text-dim)]">no achievements</span>;
   }
   return (
     <div>
-      <div className="flex items-baseline gap-1.5 text-[12px]">
+      <div className="flex items-baseline gap-1.5 text-[0.75rem]">
         <span className="font-bold whitespace-nowrap text-[var(--th-text)] tabular-nums">
           {game.achievementsUnlocked}/{game.achievementsTotal}
         </span>
         <span className="whitespace-nowrap text-[var(--th-text-dim)]">achievements</span>
-        <span className="ml-auto font-bold text-[var(--th-cyan)] tabular-nums">{pct}%</span>
+        <span className="ml-auto font-bold text-[var(--th-text)] tabular-nums">{pct}%</span>
       </div>
       <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-[var(--th-surface-alt)]">
         <span className="block h-full rounded-full bg-[var(--th-accent)]" style={{ width: `${pct}%` }} />
       </span>
       {game.recentAchievements.length > 0 ? (
-        <p className="mt-1.5 truncate text-[11px] text-[var(--th-text-dim)]">
-          <span className="text-[var(--th-yellow)]">✦</span> {game.recentAchievements.join(" · ")}
+        <p className="mt-1.5 truncate text-[0.6875rem] text-[var(--th-text-dim)]">
+          <span className="text-[var(--th-accent)]">✦</span> {game.recentAchievements.join(" · ")}
         </p>
       ) : (
-        reserveUnlockSpace && <p className="mt-1.5 h-4 text-[11px]" aria-hidden>{"\u00A0"}</p>
+        reserveUnlockSpace && <p className="mt-1.5 h-4 text-[0.6875rem]" aria-hidden>{"\u00A0"}</p>
       )}
     </div>
   );
@@ -192,22 +192,22 @@ function FavouriteCard({ game }: { game: SteamGame }) {
             href={`https://store.steampowered.com/app/${game.appid}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[19px] leading-tight font-bold text-[var(--th-text)] hover:text-[var(--th-cyan)]"
+            className="text-[1.1875rem] leading-tight font-bold text-[var(--th-text)] hover:text-[var(--th-cyan)]"
           >
             {game.name}
           </a>
-          <span className="rounded-sm border border-[var(--th-yellow)]/40 bg-[var(--th-surface)] px-1.5 py-px text-[9px] font-bold text-[var(--th-yellow)]">
+          <span className="rounded-sm border border-[var(--th-yellow)]/40 bg-[var(--th-surface)] px-1.5 py-px text-[0.5625rem] font-bold text-[var(--th-yellow)]">
             ★ favourite
           </span>
         </div>
-        {game.lastPlayed && <p className="text-[11px] text-[var(--th-text-dim)]">last played {game.lastPlayed}</p>}
+        {game.lastPlayed && <p className="text-[0.6875rem] text-[var(--th-text-dim)]">last played {game.lastPlayed}</p>}
         <div className="mt-auto pt-2">
           <AchievementBar game={game} />
         </div>
       </div>
       <div className="flex shrink-0 flex-col items-end justify-center border-l border-dashed border-[var(--th-border-subtle)]/30 pl-4">
         <PlaytimeStat game={game} featured />
-        <span className="mt-1.5 text-[8px] font-bold tracking-[0.18em] text-[var(--th-text-dim)]">HOURS PLAYED</span>
+        <span className="mt-1.5 text-[0.5rem] font-bold tracking-[0.18em] text-[var(--th-text-dim)]">HOURS PLAYED</span>
       </div>
     </div>
   );
@@ -229,12 +229,12 @@ function RecentGameCard({ game }: { game: SteamGame }) {
             href={`https://store.steampowered.com/app/${game.appid}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="block truncate text-[15px] leading-tight font-bold text-[var(--th-text)] hover:text-[var(--th-cyan)]"
+            className="block truncate text-[0.9375rem] leading-tight font-bold text-[var(--th-text)] hover:text-[var(--th-cyan)]"
             title={game.name}
           >
             {game.name}
           </a>
-          <p className="h-4 text-[10px] whitespace-nowrap text-[var(--th-text-dim)]">
+          <p className="h-4 text-[0.6875rem] whitespace-nowrap text-[var(--th-text-muted)]">
             {game.lastPlayed ? `last played ${game.lastPlayed}` : "\u00A0"}
           </p>
         </div>
@@ -244,9 +244,9 @@ function RecentGameCard({ game }: { game: SteamGame }) {
       </div>
       <div className="flex w-[68px] shrink-0 flex-col items-end justify-center border-l border-dashed border-[var(--th-border-subtle)]/30 pl-3">
         <PlaytimeStat game={game} />
-        <span className="mt-1 text-[8px] font-bold tracking-[0.18em] text-[var(--th-text-dim)]">HOURS</span>
+        <span className="mt-1 text-[0.5rem] font-bold tracking-[0.18em] text-[var(--th-text-dim)]">HOURS</span>
         {game.playtime2WeeksMinutes > 0 && (
-          <span className="mt-1.5 rounded-sm border border-[var(--th-cyan)]/40 px-1 py-px text-[9px] font-bold whitespace-nowrap text-[var(--th-cyan)] tabular-nums">
+          <span className="mt-1.5 rounded-sm border border-[var(--th-cyan)]/40 px-1 py-px text-[0.5625rem] font-bold whitespace-nowrap text-[var(--th-cyan)] tabular-nums">
             +{formatHours(game.playtime2WeeksMinutes)} / 2wk
           </span>
         )}
@@ -298,7 +298,7 @@ export async function SteamWindowServer() {
         </>
       }
       headerRight={
-        <span className="hidden shrink-0 items-center gap-1.5 text-[9px] text-[var(--th-text-dim)] sm:flex">
+        <span className="hidden shrink-0 items-center gap-1.5 text-[0.5625rem] text-[var(--th-text-dim)] sm:flex">
           <Gamepad2 className="size-3.5" />
           <span>last 4 played</span>
         </span>
@@ -318,7 +318,7 @@ export async function SteamWindowServer() {
             </div>
           </>
         ) : (
-          <div className="px-4 py-4 text-[11px] leading-5 text-[var(--th-text-muted)]">
+          <div className="px-4 py-4 text-[0.6875rem] leading-5 text-[var(--th-text-muted)]">
             {data.status === "unconfigured" ? (
               <>
                 <p className="mb-1 font-bold text-[var(--th-yellow)]">Steam profile not configured</p>

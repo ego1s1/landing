@@ -24,7 +24,7 @@ export interface Theme {
   wallpaper?: string; // public path, e.g. /wallpapers/gruvbox.jpg
 }
 
-export const DEFAULT_THEME_ID = "everforest";
+export const DEFAULT_THEME_ID = "tokyonight";
 
 // Non-empty tuple: THEMES[0] and the default theme stay total, no `!` at call sites.
 export const THEMES: [Theme, ...Theme[]] = [

@@ -25,7 +25,7 @@ export function LeftDock() {
     <aside
       aria-label="Docked windows"
       className="
-        fixed z-50 select-none font-mono text-[10px] sm:text-xs
+        fixed z-50 select-none font-mono text-[0.625rem] sm:text-xs
         /* Mobile: bottom-right, compact */
         right-2 bottom-2 sm:right-3 sm:bottom-4
         /* Desktop: left-center, original position */
@@ -35,7 +35,7 @@ export function LeftDock() {
     >
       <div className="bg-[var(--th-surface)] border border-[var(--th-border)] shadow-[4px_4px_0px_var(--th-shadow)] rounded-[4px] p-1.5 sm:p-2 flex flex-col gap-1.5 sm:gap-2 min-w-[101px] max-w-[120px] sm:min-w-[120px] sm:max-w-[147px]">
         {/* Dock header */}
-        <div className="flex items-center justify-between gap-1 border-b border-[var(--th-border-subtle)] pb-1.5 px-1 text-[9px] text-[var(--th-text-dim)]">
+        <div className="flex items-center justify-between gap-1 border-b border-[var(--th-border-subtle)] pb-1.5 px-1 text-[0.6875rem] text-[var(--th-text-muted)]">
           <span className="text-[var(--th-cyan)] font-bold">DOCK [{closedIds.length}]</span>
           {closedIds.length > 1 && (
             <button
@@ -74,14 +74,14 @@ export function LeftDock() {
                   /* Desktop: nudge right on hover */
                   md:active:translate-y-0 md:active:translate-x-[1px]
                   md:hover:translate-x-1
-                  rounded-[4px] px-2 py-1 sm:px-2.5 sm:py-1.5 text-left text-[10px] sm:text-xs cursor-pointer
+                  rounded-[4px] px-2 py-1 sm:px-2.5 sm:py-1.5 text-left text-[0.625rem] sm:text-xs cursor-pointer
                   group transition-[transform,background-color,border-color,color] duration-200 motion-reduce:transition-none
                 "
               >
                 <span className="font-['Iosevka_Nerd_Font',monospace] text-sm text-[var(--th-cyan)] group-hover:scale-110 transition-transform duration-150 motion-reduce:transition-none motion-reduce:group-hover:scale-100">
                   {meta.icon ?? "󰆍"}
                 </span>
-                <span className="truncate font-semibold text-[10px]">
+                <span className="truncate font-semibold text-[0.625rem]">
                   {meta.shortTitle}
                 </span>
               </button>
