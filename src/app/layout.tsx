@@ -6,7 +6,12 @@ import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import "./fonts.css";
 import { SITE_CONFIG } from "@/lib/site";
-import { THEMES, DEFAULT_THEME_ID, DEFAULT_THEME, findTheme } from "@/lib/themes";
+import { THEMES, DEFAULT_THEME_ID, DEFAULT_THEME } from "@/lib/themes";
+
+// True only for the GitHub Pages static-export build (PAGES_STATIC=1 in CI,
+// mirrored to NEXT_PUBLIC_STATIC_EXPORT via next.config `env`). The Vercel
+// build never sets it, so cookie-first SSR below stays in effect there.
+const isStaticExport = process.env.NEXT_PUBLIC_STATIC_EXPORT === "1";
 
 export const metadata: Metadata = {
   title: {
@@ -97,11 +102,21 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // Cookie-first SSR: first paint is already the saved theme's blank color, never Everforest unless no cookie
-  const { cookies } = await import("next/headers");
-  const cookieStore = await cookies();
-  const raw = cookieStore.get(SITE_CONFIG.themeStorageKey)?.value;
-  const theme = findTheme(raw) ?? DEFAULT_THEME;
+  // Static export (GitHub Pages) has no request-time cookies: `cookies()` is
+  // a dynamic API and would fail the export build. Default to the default
+  // theme and let the inline init script above apply the saved theme
+  // (cookie/localStorage) before first paint, exactly as it does on Vercel
+  // for cookieless visits. `dynamic()` import keeps this branch lazy.
+  // Vercel: cookie-first SSR — first paint is already the saved theme's
+  // blank color, never Everforest unless no cookie.
+  let theme = DEFAULT_THEME;
+  if (!isStaticExport) {
+    const { cookies } = await import("next/headers");
+    const { findTheme } = await import("@/lib/themes");
+    const cookieStore = await cookies();
+    const raw = cookieStore.get(SITE_CONFIG.themeStorageKey)?.value;
+    theme = findTheme(raw) ?? DEFAULT_THEME;
+  }
   const themeId = theme.id;
   const htmlStyle: ThemeCssProperties = {
     "--th-bg": theme.colors.background,
@@ -158,7 +173,7 @@ export default async function RootLayout({
           <div className="relative z-10 min-h-screen bg-transparent">
             {children}
           </div>
-          <Analytics />
+          {!isStaticExport && <Analytics />}
         </body>
       </html>
     </ViewTransitions>

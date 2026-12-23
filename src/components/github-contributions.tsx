@@ -140,10 +140,13 @@ export function GitHubContributions({ initialData }: { initialData?: Contributio
       // ignore cache parse errors
     }
 
-    // 2. Fetch fresh via same-origin proxy (CDN cached 6h). If the proxy
-    // fails (its serverless egress can be rejected upstream), fall back to
-    // fetching the public upstream directly from the browser — the CSP
-    // connect-src already allows that origin.
+    // 2. Fetch fresh. Order depends on the build: on Vercel the same-origin
+    //    proxy is CDN-cached (6h) and shields the upstream, so it goes first
+    //    with the direct upstream as fallback (its origin is CSP-allowed).
+    //    On the GitHub Pages static export there is no proxy server: the
+    //    build-time /api/contributions/index.json is a frozen snapshot, so
+    //    the direct upstream goes first and the snapshot is only a fallback.
+    //    Both paths are try/catch-guarded and end at the mock.
     const applyData = (data: unknown): boolean => {
       if (!hasContributions(data) || !data.contributions.length) return false;
       setDays(data.contributions.slice(-GH_CONTRIB_DAYS));
@@ -154,24 +157,31 @@ export function GitHubContributions({ initialData }: { initialData?: Contributio
       }
       return true;
     };
-    try {
+    const fetchUpstreamDirect = async (): Promise<boolean> => {
+      const res = await fetch(`https://github-contributions-api.jogruber.de/v4/${SITE_CONFIG.githubUsername}?y=last`, {
+        headers: { Accept: "application/json" },
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!res.ok) return false;
+      return applyData(await res.json());
+    };
+    const fetchProxy = async (): Promise<boolean> => {
       const res = await fetch(`/api/contributions`, {
         headers: { Accept: "application/json" },
         signal: AbortSignal.timeout(5000),
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      if (!applyData(await res.json())) throw new Error("empty");
+      if (!res.ok) return false;
+      return applyData(await res.json());
+    };
+    const isStaticExport = process.env.NEXT_PUBLIC_STATIC_EXPORT === "1";
+    try {
+      const applied = isStaticExport
+        ? (await fetchUpstreamDirect().catch(() => false)) || (await fetchProxy().catch(() => false))
+        : (await fetchProxy().catch(() => false)) || (await fetchUpstreamDirect().catch(() => false));
+      if (!applied) throw new Error("all sources failed");
     } catch {
-      try {
-        const res = await fetch(`https://github-contributions-api.jogruber.de/v4/${SITE_CONFIG.githubUsername}?y=last`, {
-          headers: { Accept: "application/json" },
-          signal: AbortSignal.timeout(8000),
-        });
-        if (!res.ok || !applyData(await res.json())) throw new Error("direct fetch failed");
-      } catch {
-        // Fallback: keep SSR data if we have it, else mock for offline / API down
-        setDays((prev) => (prev?.length ? prev : generateMockContributionDays()));
-      }
+      // Fallback: keep SSR data if we have it, else mock for offline / API down
+      setDays((prev) => (prev?.length ? prev : generateMockContributionDays()));
     } finally {
       setLoading(false);
     }

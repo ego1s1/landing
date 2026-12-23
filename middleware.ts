@@ -7,6 +7,12 @@ const WINDOW_MS = 60_000;
 const hits = new Map<string, { count: number; reset: number }>();
 
 export function middleware(req: NextRequest) {
+  // GitHub Pages cannot run middleware and static-export builds ignore this
+  // file entirely; be an explicit no-op when the static flag is set so the
+  // intent is obvious. On Vercel the flag is unset and rate limiting applies.
+  if (process.env.PAGES_STATIC === "1" || process.env.NEXT_PUBLIC_STATIC_EXPORT === "1") {
+    return NextResponse.next();
+  }
   if (req.nextUrl.pathname === "/api/contributions") {
     const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "unknown";
     const now = Date.now();

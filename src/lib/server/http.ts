@@ -4,6 +4,12 @@
 // Server-only: importing this from client code would bundle nothing useful
 // and fail at runtime on the fetch cache options.
 
+// Static-export builds (GitHub Pages) have no Data Cache: `next: { revalidate }`
+// is unsupported there, so fetch plainly and bake the response at build time.
+// The env flag is unset on Vercel, keeping Data Cache / ISR behaviour intact.
+export const isStaticExport =
+  process.env.PAGES_STATIC === "1" || process.env.NEXT_PUBLIC_STATIC_EXPORT === "1";
+
 interface FetchOptions {
   headers?: Record<string, string>;
   timeoutMs?: number;
@@ -17,7 +23,8 @@ export async function fetchText(url: string, { headers, timeoutMs = 8000, revali
     const res = await fetch(url, {
       headers,
       signal: controller.signal,
-      next: { revalidate: revalidateSeconds },
+      // Static export: plain fetch, no Data Cache options. Vercel: ISR cache.
+      ...(isStaticExport ? {} : { next: { revalidate: revalidateSeconds } }),
     });
     if (!res.ok) return null;
     return await res.text();

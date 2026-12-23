@@ -20,6 +20,10 @@ export const SITE_CONFIG = {
   // Site / Domain — Vercel: ego1s1.vercel.app (no custom domain)
   siteUrl: "https://ego1s1.vercel.app",
   siteUrlDev: "http://127.0.0.1:3000",
+  // GitHub Pages mirror of this hub (user site) and the app showcase sites
+  siteUrlPages: "https://ego1s1.github.io",
+  moriShowcase: "https://ego1s1.github.io/mori/",
+  iridiumShowcase: "https://ego1s1.github.io/iridium/",
 
   // SEO / Metadata
   title: "ego1s1.",
