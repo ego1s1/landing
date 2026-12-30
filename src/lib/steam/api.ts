@@ -2,7 +2,9 @@ import { z } from "zod";
 import { fetchJson } from "@/lib/server/http";
 import type { AchievementsResult, SteamProfile, SteamTopGame } from "@/lib/steam/types";
 
-export const STEAM_REVALIDATE_SECONDS = 300; // 5 minutes
+export const STEAM_REVALIDATE_SECONDS = 300; // 5 minutes: playtimes, profiles, achievements
+export const STEAM_SCHEMA_REVALIDATE_SECONDS = 86_400; // 24h: game schemas change rarely
+export const STEAM_STORE_REVALIDATE_SECONDS = 86_400; // 24h: store capsules/names change rarely
 
 const OwnedGamesSchema = z.object({
   response: z.object({
@@ -78,7 +80,7 @@ function methodUrl(interfaceAndMethod: string, version: number, apiKey: string, 
 // maps them to display names.
 async function getAchievementNames(apiKey: string, appid: number): Promise<Map<string, string>> {
   const json = await fetchJson(methodUrl("ISteamUserStats/GetSchemaForGame", 2, apiKey, { appid: String(appid), l: "en" }), {
-    revalidateSeconds: STEAM_REVALIDATE_SECONDS,
+    revalidateSeconds: STEAM_SCHEMA_REVALIDATE_SECONDS,
   });
   const parsed = GameSchemaSchema.safeParse(json);
   const map = new Map<string, string>();
@@ -121,7 +123,11 @@ export interface OwnedSummary {
 
 export async function getOwnedSummary(steamId: string, apiKey: string, favouriteAppid: number): Promise<OwnedSummary | null> {
   const owned = await fetchJson(
-    methodUrl("IPlayerService/GetOwnedGames", 1, apiKey, { steamid: steamId, include_appinfo: "1" }),
+    methodUrl("IPlayerService/GetOwnedGames", 1, apiKey, {
+      steamid: steamId,
+      include_appinfo: "1",
+      include_played_free_games: "1",
+    }),
     { revalidateSeconds: STEAM_REVALIDATE_SECONDS },
   );
   const parsed = OwnedGamesSchema.safeParse(owned);
@@ -145,6 +151,88 @@ export async function getOwnedSummary(steamId: string, apiKey: string, favourite
     }));
   const playtimes = new Map(games.map((g) => [g.appid, { forever: g.playtime_forever, twoWeeks: g.playtime_2weeks ?? 0 }]));
   return { count: parsed.data.response.game_count ?? games.length, top, recent, playtimes, favouriteEntry: fav };
+}
+
+const RecentlyPlayedSchema = z.object({
+  response: z.object({
+    total_count: z.number().int().min(0).optional(),
+    games: z
+      .array(
+        z.object({
+          appid: z.number().int().positive(),
+          name: z.string().optional(),
+          playtime_2weeks: z.number().int().min(0).optional(),
+          playtime_forever: z.number().int().min(0),
+        }),
+      )
+      .optional(),
+  }),
+});
+
+export interface RecentlyPlayedSummary {
+  playtimes: Map<number, { forever: number; twoWeeks: number }>;
+  recent: { appid: number; name: string; playtimeForever: number; playtime2Weeks: number }[];
+}
+
+// GetRecentlyPlayedGames is the API's own view of recent play (last two
+// weeks, ordered by recent playtime). GetOwnedGames+rtime_last_played is
+// the more complete ordering, so this mainly supplies authoritative
+// playtime_2weeks values and a fallback recent list.
+export async function getRecentlyPlayedGames(steamId: string, apiKey: string): Promise<RecentlyPlayedSummary | null> {
+  const json = await fetchJson(
+    methodUrl("IPlayerService/GetRecentlyPlayedGames", 1, apiKey, { steamid: steamId, count: "10" }),
+    { revalidateSeconds: STEAM_REVALIDATE_SECONDS },
+  );
+  const parsed = RecentlyPlayedSchema.safeParse(json);
+  if (!parsed.success) return null;
+  const games = parsed.data.response.games ?? [];
+  return {
+    playtimes: new Map(games.map((g) => [g.appid, { forever: g.playtime_forever, twoWeeks: g.playtime_2weeks ?? 0 }])),
+    recent: games.map((g) => ({
+      appid: g.appid,
+      name: g.name ?? `App ${g.appid}`,
+      playtimeForever: g.playtime_forever,
+      playtime2Weeks: g.playtime_2weeks ?? 0,
+    })),
+  };
+}
+
+const StoreDetailsSchema = z.record(
+  z.string(),
+  z.object({
+    success: z.boolean(),
+    data: z
+      .object({
+        name: z.string().optional(),
+        header_image: z.string().optional(),
+      })
+      .optional(),
+  }),
+);
+
+export interface StoreDetails {
+  name?: string;
+  capsuleUrl?: string;
+}
+
+// Store appdetails gives the canonical game name and current capsule URL
+// (games get renamed/repackaged; the CDN appid pattern cannot know that).
+// Steam currently 400s on comma-batched appids, so fetch per appid in
+// parallel; each response is long-cached in the Data Cache.
+export async function getStoreDetails(appids: number[]): Promise<Map<number, StoreDetails>> {
+  const entries = await Promise.all(
+    [...new Set(appids)].map(async (appid) => {
+      const qs = new URLSearchParams({ appids: String(appid), cc: "US", l: "en" });
+      const json = await fetchJson(`https://store.steampowered.com/api/appdetails?${qs}`, {
+        revalidateSeconds: STEAM_STORE_REVALIDATE_SECONDS,
+      });
+      const parsed = StoreDetailsSchema.safeParse(json);
+      const entry = parsed.success ? parsed.data[String(appid)] : undefined;
+      if (!entry?.success || !entry.data) return null;
+      return [appid, { name: entry.data.name, capsuleUrl: entry.data.header_image }] as const;
+    }),
+  );
+  return new Map(entries.filter((e) => e !== null));
 }
 
 export async function getProfileViaApi(steamId: string, apiKey: string): Promise<SteamProfile | null> {

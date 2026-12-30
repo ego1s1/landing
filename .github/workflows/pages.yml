@@ -11,6 +11,10 @@ on:
       - "bun.lock"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
+  # Static export bakes Steam data at build time; rebuild daily so the
+  # GitHub Pages copy stays fresh without a code push.
+  schedule:
+    - cron: "23 5 * * *"
 
 permissions:
   contents: write
@@ -28,7 +32,11 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
+      # Static-export config lives on pages-hub; this workflow must sit on
+      # the default branch (main) for Actions to run it at all.
       - uses: actions/checkout@v4
+        with:
+          ref: pages-hub
 
       - uses: oven-sh/setup-bun@v2
 
@@ -39,6 +47,7 @@ jobs:
         env:
           PAGES_STATIC: "1"
           NEXT_PUBLIC_STATIC_EXPORT: "1"
+          STEAM_API_KEY: ${{ secrets.STEAM_API_KEY }}
         run: bun run build
 
       - uses: actions/configure-pages@v5

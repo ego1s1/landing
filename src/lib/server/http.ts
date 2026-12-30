@@ -17,22 +17,28 @@ interface FetchOptions {
 }
 
 export async function fetchText(url: string, { headers, timeoutMs = 8000, revalidateSeconds }: FetchOptions): Promise<string | null> {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    const res = await fetch(url, {
-      headers,
-      signal: controller.signal,
-      // Static export: plain fetch, no Data Cache options. Vercel: ISR cache.
-      ...(isStaticExport ? {} : { next: { revalidate: revalidateSeconds } }),
-    });
-    if (!res.ok) return null;
-    return await res.text();
-  } catch {
-    return null;
-  } finally {
-    clearTimeout(timeout);
+  // Steam rate-limits intermittently (429/503); one short-backoff retry
+  // absorbs most transients instead of surfacing an error state.
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const res = await fetch(url, {
+        headers,
+        signal: controller.signal,
+        // Static export: plain fetch, no Data Cache options. Vercel: ISR cache.
+        ...(isStaticExport ? {} : { next: { revalidate: revalidateSeconds } }),
+      });
+      if (res.ok) return await res.text();
+      if (res.status !== 429 && res.status < 500) return null;
+    } catch {
+      // fall through to retry
+    } finally {
+      clearTimeout(timeout);
+    }
+    if (attempt === 0) await new Promise((resolve) => setTimeout(resolve, 300));
   }
+  return null;
 }
 
 export async function fetchJson(url: string, options: FetchOptions): Promise<unknown> {
