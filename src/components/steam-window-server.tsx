@@ -209,13 +209,17 @@ function FavouriteCard({ game }: { game: SteamGame }) {
         <AchievementBar game={game} />
       </div>
       {mainShot && (
-        <div className="grid shrink-0 grid-cols-[1fr_54px] gap-1.5 min-[640px]:w-[248px]">
+        <div
+          className={`grid shrink-0 gap-1.5 aspect-[16/7] min-[640px]:aspect-[248/112] min-[640px]:w-[248px] ${
+            thumbShots.length > 0 ? "grid-cols-[1fr_54px]" : "grid-cols-[1fr]"
+          }`}
+        >
           <a
             href={shotLink(mainShot)}
             target="_blank"
             rel="noopener noreferrer"
             title={mainShot.caption}
-            className="relative block min-w-0 overflow-hidden rounded-[4px] border border-[var(--th-border-subtle)]/30 bg-[var(--th-surface-alt)]"
+            className="relative block h-full min-h-0 min-w-0 overflow-hidden rounded-[4px] border border-[var(--th-border-subtle)]/30 bg-[var(--th-surface-alt)]"
           >
             {/* eslint-disable-next-line @next/next/no-img-element -- local optimized WebP asset */}
             <img
@@ -223,7 +227,7 @@ function FavouriteCard({ game }: { game: SteamGame }) {
               alt={mainShot.caption ?? game.name}
               fetchPriority="high"
               decoding="async"
-              className="aspect-[16/8] w-full object-cover min-[640px]:aspect-[16/10]"
+              className="absolute inset-0 h-full w-full object-cover"
             />
             {mainShot.caption && (
               <span className="absolute bottom-1 left-1 max-w-[90%] truncate rounded-sm bg-black/55 px-1.5 py-px text-[0.5625rem] text-white/90 italic">
@@ -232,7 +236,7 @@ function FavouriteCard({ game }: { game: SteamGame }) {
             )}
           </a>
           {thumbShots.length > 0 && (
-            <div className="flex flex-col gap-1.5">
+            <div className="grid h-full min-h-0 grid-rows-[repeat(3,minmax(0,1fr))] gap-1.5">
               {thumbShots.slice(0, 3).map((shot) => (
                 <a
                   key={shot.url}
@@ -240,10 +244,10 @@ function FavouriteCard({ game }: { game: SteamGame }) {
                   target="_blank"
                   rel="noopener noreferrer"
                   title={shot.caption}
-                  className="block overflow-hidden rounded-[3px] border border-[var(--th-border-subtle)]/30 bg-[var(--th-surface-alt)]"
+                  className="relative block min-h-0 overflow-hidden rounded-[3px] border border-[var(--th-border-subtle)]/30 bg-[var(--th-surface-alt)]"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element -- local optimized WebP asset */}
-                  <img src={shot.url} alt={shot.caption ?? ""} decoding="async" className="aspect-video w-full object-cover" />
+                  <img src={shot.url} alt={shot.caption ?? ""} decoding="async" className="absolute inset-0 h-full w-full object-cover" />
                 </a>
               ))}
             </div>
