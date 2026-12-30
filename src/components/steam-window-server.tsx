@@ -210,8 +210,8 @@ function FavouriteCard({ game }: { game: SteamGame }) {
       </div>
       {mainShot && (
         <div
-          className={`grid shrink-0 gap-1.5 aspect-[16/7] min-[640px]:aspect-[248/112] min-[640px]:w-[248px] ${
-            thumbShots.length > 0 ? "grid-cols-[1fr_54px]" : "grid-cols-[1fr]"
+          className={`grid shrink-0 gap-1.5 min-[640px]:w-[248px] min-[640px]:aspect-[248/112] ${
+            thumbShots.length > 0 ? "grid-cols-1 min-[640px]:grid-cols-[1fr_54px]" : "grid-cols-1"
           }`}
         >
           <a
@@ -219,7 +219,7 @@ function FavouriteCard({ game }: { game: SteamGame }) {
             target="_blank"
             rel="noopener noreferrer"
             title={mainShot.caption}
-            className="relative block h-full min-h-0 min-w-0 overflow-hidden rounded-[4px] border border-[var(--th-border-subtle)]/30 bg-[var(--th-surface-alt)]"
+            className="relative block aspect-[16/9] min-h-0 min-w-0 overflow-hidden rounded-[4px] border border-[var(--th-border-subtle)]/30 bg-[var(--th-surface-alt)] min-[640px]:aspect-auto min-[640px]:h-full"
           >
             {/* eslint-disable-next-line @next/next/no-img-element -- local optimized WebP asset */}
             <img
@@ -236,7 +236,7 @@ function FavouriteCard({ game }: { game: SteamGame }) {
             )}
           </a>
           {thumbShots.length > 0 && (
-            <div className="grid h-full min-h-0 grid-rows-[repeat(3,minmax(0,1fr))] gap-1.5">
+            <div className="grid min-h-0 grid-cols-3 gap-1.5 min-[640px]:h-full min-[640px]:grid-cols-none min-[640px]:grid-rows-[repeat(3,minmax(0,1fr))]">
               {thumbShots.slice(0, 3).map((shot) => (
                 <a
                   key={shot.url}
@@ -244,7 +244,7 @@ function FavouriteCard({ game }: { game: SteamGame }) {
                   target="_blank"
                   rel="noopener noreferrer"
                   title={shot.caption}
-                  className="relative block min-h-0 overflow-hidden rounded-[3px] border border-[var(--th-border-subtle)]/30 bg-[var(--th-surface-alt)]"
+                  className="relative block aspect-[16/9] min-h-0 overflow-hidden rounded-[3px] border border-[var(--th-border-subtle)]/30 bg-[var(--th-surface-alt)] min-[640px]:aspect-auto min-[640px]:h-full"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element -- local optimized WebP asset */}
                   <img src={shot.url} alt={shot.caption ?? ""} decoding="async" className="absolute inset-0 h-full w-full object-cover" />
