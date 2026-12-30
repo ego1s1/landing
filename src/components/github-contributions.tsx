@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import { SITE_CONFIG } from "@/lib/site";
-import { GH_CACHE_TTL_MS, GH_CACHE_STALE_MS, GH_CONTRIB_WEEKS, GH_CONTRIB_DAYS } from "@/lib/constants";
+import { GH_CONTRIB_WEEKS, GH_CONTRIB_DAYS } from "@/lib/constants";
 import type { ContributionsData, ContributionDay } from "@/lib/github";
 import { generateMockContributionDays } from "@/lib/contributions-mock";
 
@@ -117,24 +117,22 @@ export function GitHubContributions({ initialData }: { initialData?: Contributio
   const [loading, setLoading] = useState(!initialDays);
 
   const load = useCallback(async () => {
-    // 1. Try cache first for instant paint
+    // 1. Paint instantly from the local cache, whatever its age — stale
+    // graph now beats skeleton/spinner. The background fetch below
+    // refreshes it whenever newer numbers exist.
     try {
       const cached = localStorage.getItem(CACHE_KEY);
       if (cached) {
         const parsed: unknown = JSON.parse(cached);
-        if (isGhCacheEntry(parsed) && Date.now() - parsed.ts < GH_CACHE_TTL_MS && parsed.data.contributions.length) {
+        if (isGhCacheEntry(parsed) && parsed.data.contributions.length) {
           setDays(parsed.data.contributions.slice(-GH_CONTRIB_DAYS));
           setLoading(false);
-          if (Date.now() - parsed.ts < GH_CACHE_STALE_MS) return;
         }
       } else if (initialData) {
-        // Seed cache from SSR initialData so next visits don't need a fetch
+        // Seed cache from SSR initialData so the next visit paints instantly
         try {
           localStorage.setItem(CACHE_KEY, JSON.stringify({ data: initialData, ts: Date.now() }));
         } catch {}
-        // If we have fresh SSR data, skip immediate re-fetch for 1h (client-side stale-while-revalidate)
-        // CDN still shields upstream, but this saves even the CDN hit on repeated navigations
-        return;
       }
     } catch {
       // ignore cache parse errors
@@ -276,12 +274,11 @@ export function GitHubContributions({ initialData }: { initialData?: Contributio
           <div className="flex gap-1 w-full" style={{ minWidth: GH_CONTRIB_WEEKS * 12 }}>
             {weeks.map((week, wi) => (
               <div key={wi} className="flex flex-col gap-1 flex-1 min-w-0">
-                {week.map((day, di) => (
+                {week.map((day) => (
                   <div
                     key={day.date}
                     title={`${day.count} on ${day.date}`}
-                    style={{ animationDelay: `${wi * 18 + di * 6}ms` }}
-                    className={`contrib-cell w-full aspect-square rounded-[1px] ${levelClass(day.level)} transition-colors`}
+                    className={`w-full aspect-square rounded-[1px] ${levelClass(day.level)} transition-colors`}
                   />
                 ))}
                 {week.length < 7 &&

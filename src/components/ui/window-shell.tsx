@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
-import { useWindowContext, WINDOW_IDS } from "@/components/window-context";
+import { useWindowContext } from "@/components/window-context";
 import type { WindowId } from "@/components/window-context";
 import { TrafficLights } from "@/components/ui/traffic-lights";
 import { cn } from "@/lib/utils";
@@ -48,60 +48,6 @@ export function WindowShell({
 }: WindowShellProps) {
   const { windows, registerWindow, restoreWindow } = useWindowContext();
   const sectionRef = useRef<HTMLElement>(null);
-
-  // Staggered entrance per window, replayed on every theme switch. WAAPI
-  // with fill backwards only, so the animation never fights the
-  // collapsed/closed classes after it finishes.
-  const playEntrance = useCallback((delay: number, rise: number, duration: number) => {
-    const el = sectionRef.current;
-    if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    el.animate(
-      [
-        { opacity: 0, transform: `translateY(${rise}px)` },
-        { opacity: 1, transform: "translateY(0)" },
-      ],
-      { duration, delay, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "backwards" },
-    );
-  }, []);
-
-  const staggerIndex = Math.max(0, WINDOW_IDS.indexOf(id));
-
-  // First load: windows already in view cascade in page order. Windows
-  // below the fold hold a paused entrance (fill backwards = opacity 0)
-  // that plays the moment they scroll into view, so the cascade is seen
-  // instead of spent unseen during load.
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const rect = el.getBoundingClientRect();
-    const inView = rect.bottom > 0 && rect.top < window.innerHeight;
-    if (inView || typeof IntersectionObserver === "undefined") {
-      playEntrance(staggerIndex * 90, 14, 550);
-      return;
-    }
-    el.getAnimations().forEach((a) => a.cancel());
-    const anim = el.animate(
-      [
-        { opacity: 0, transform: "translateY(14px)" },
-        { opacity: 1, transform: "translateY(0)" },
-      ],
-      { duration: 550, delay: Math.min(staggerIndex * 40, 240), easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "backwards" },
-    );
-    anim.pause();
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          anim.play();
-          io.disconnect();
-        }
-      },
-      { threshold: 0, rootMargin: "0px 0px -8% 0px" },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [playEntrance, staggerIndex]);
 
   useEffect(() => {
     registerWindow(

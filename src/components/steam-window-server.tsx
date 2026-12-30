@@ -177,22 +177,18 @@ function AchievementBar({ game, reserveUnlockSpace = false }: { game: SteamGame;
 }
 
 function FavouriteCard({ game }: { game: SteamGame }) {
+  const [mainShot, ...thumbShots] = game.screenshots ?? [];
+  const shotLink = (shot: NonNullable<typeof mainShot>) =>
+    shot.link ?? `https://steamcommunity.com/app/${game.appid}/screenshots/`;
   return (
-    <div className="flex gap-4 border-l-2 border-l-[var(--th-yellow)] bg-[var(--th-surface-alt)]/30 px-4 py-4">
-      {/* eslint-disable-next-line @next/next/no-img-element -- Steam CDN capsule, arbitrary appids */}
-      <img
-        src={game.capsuleUrl}
-        alt=""
-        loading="lazy"
-        className="hidden aspect-[460/215] w-[210px] shrink-0 self-center rounded-[4px] border border-[var(--th-border-subtle)]/30 object-cover bg-[var(--th-surface-alt)] min-[480px]:block"
-      />
-      <div className="flex min-w-0 flex-1 flex-col">
+    <div className="flex flex-col gap-3 border-l-2 border-l-[var(--th-yellow)] bg-[var(--th-surface-alt)]/30 px-4 py-3 min-[640px]:flex-row min-[640px]:items-center">
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <div className="flex flex-wrap items-center gap-2">
           <a
             href={`https://store.steampowered.com/app/${game.appid}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[1.1875rem] leading-tight font-bold text-[var(--th-text)] hover:text-[var(--th-cyan)]"
+            className="text-[1.0625rem] leading-tight font-bold text-[var(--th-text)] hover:text-[var(--th-cyan)]"
           >
             {game.name}
           </a>
@@ -200,15 +196,60 @@ function FavouriteCard({ game }: { game: SteamGame }) {
             ★ favourite
           </span>
         </div>
-        {game.lastPlayed && <p className="text-[0.6875rem] text-[var(--th-text-dim)]">last played {game.lastPlayed}</p>}
-        <div className="mt-auto pt-2">
-          <AchievementBar game={game} />
+        <p className="text-[0.6875rem] text-[var(--th-text-dim)]">
+          {game.lastPlayed && <>last played {game.lastPlayed}</>}
+          {game.lastPlayed && game.playtimeForeverMinutes !== null && <>{" · "}</>}
+          {game.playtimeForeverMinutes !== null && (
+            <>
+              <span className="font-bold text-[var(--th-yellow)] tabular-nums">{formatHours(game.playtimeForeverMinutes)}</span>{" "}
+              played
+            </>
+          )}
+        </p>
+        <AchievementBar game={game} />
+      </div>
+      {mainShot && (
+        <div className="grid shrink-0 grid-cols-[1fr_54px] gap-1.5 min-[640px]:w-[248px]">
+          <a
+            href={shotLink(mainShot)}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={mainShot.caption}
+            className="relative block min-w-0 overflow-hidden rounded-[4px] border border-[var(--th-border-subtle)]/30 bg-[var(--th-surface-alt)]"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element -- local optimized WebP asset */}
+            <img
+              src={mainShot.url}
+              alt={mainShot.caption ?? game.name}
+              fetchPriority="high"
+              decoding="async"
+              className="aspect-[16/8] w-full object-cover min-[640px]:aspect-[16/10]"
+            />
+            {mainShot.caption && (
+              <span className="absolute bottom-1 left-1 max-w-[90%] truncate rounded-sm bg-black/55 px-1.5 py-px text-[0.5625rem] text-white/90 italic">
+                {mainShot.caption}
+              </span>
+            )}
+          </a>
+          {thumbShots.length > 0 && (
+            <div className="flex flex-col gap-1.5">
+              {thumbShots.slice(0, 3).map((shot) => (
+                <a
+                  key={shot.url}
+                  href={shotLink(shot)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={shot.caption}
+                  className="block overflow-hidden rounded-[3px] border border-[var(--th-border-subtle)]/30 bg-[var(--th-surface-alt)]"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element -- local optimized WebP asset */}
+                  <img src={shot.url} alt={shot.caption ?? ""} decoding="async" className="aspect-video w-full object-cover" />
+                </a>
+              ))}
+            </div>
+          )}
         </div>
-      </div>
-      <div className="flex shrink-0 flex-col items-end justify-center border-l border-dashed border-[var(--th-border-subtle)]/30 pl-4">
-        <PlaytimeStat game={game} featured />
-        <span className="mt-1.5 text-[0.5rem] font-bold tracking-[0.18em] text-[var(--th-text-dim)]">HOURS PLAYED</span>
-      </div>
+      )}
     </div>
   );
 }
@@ -289,10 +330,12 @@ export async function SteamWindowServer() {
       id="steam"
       title={`user@${SITE_CONFIG.username}: ~/steam — recently played`}
       shortTitle="STEAM"
-      nerdIcon="󰊴"
+      nerdIcon={"\uED29"}
       headerTitle={
         <>
-          <span className="text-[var(--th-green)] font-bold hidden sm:inline">steam</span>
+          <span className="text-[var(--th-green)] font-bold hidden sm:inline">
+            <span aria-hidden>{"\uED29"}</span> steam
+          </span>
           <span className="text-[var(--th-text-dim)] hidden sm:inline">·</span>
           <span className="text-[var(--th-accent)] font-semibold truncate">recently played games</span>
         </>

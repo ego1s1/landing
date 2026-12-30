@@ -1,4 +1,5 @@
 import { getServerEnv } from "@/lib/env";
+import { FAVOURITE_SCREENSHOTS } from "@/lib/steam/favourite-screenshots";
 import {
   getApiAchievements,
   getOwnedSummary,
@@ -161,6 +162,9 @@ export async function getSteamData(): Promise<SteamData> {
     const store = storeDetails.get(FAVOURITE_APPID);
     if (store?.name) favourite.name = store.name;
     if (store?.capsuleUrl) favourite.capsuleUrl = store.capsuleUrl;
+    // Frozen local assets (see favourite-screenshots.ts); the capsule
+    // guarantees imagery even if that list is ever emptied.
+    favourite.screenshots = FAVOURITE_SCREENSHOTS.length > 0 ? [...FAVOURITE_SCREENSHOTS] : [{ url: favourite.capsuleUrl }];
   }
 
   return { status: "ok", games, profile, favourite, topGames: owned?.top ?? [], gamesOwned: owned?.count };
