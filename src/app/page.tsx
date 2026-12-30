@@ -187,7 +187,7 @@ export default function Home() {
             </p>
           </Card>
 
-          {/* Bad Apple — ASCII cinema, starts on unminimise (below colorscheme) */}
+          {/* Bad Apple — ASCII cinema, autoplays on load (below colorscheme) */}
           <BadAppleWindow />
 
           <ThemeSwitcher />

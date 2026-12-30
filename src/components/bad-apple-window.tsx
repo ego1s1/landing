@@ -38,6 +38,10 @@ export function BadAppleWindow({ className }: { className?: string }) {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
+  // Autoplay policy blocks audible media without a gesture, so playback
+  // starts muted (frames stay in sync via audio.currentTime) and the first
+  // interaction anywhere unmutes it.
+  const [muted, setMuted] = useState(true);
 
   const outRef = useRef<HTMLPreElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -45,7 +49,7 @@ export function BadAppleWindow({ className }: { className?: string }) {
   const rafRef = useRef<number>(0);
   const startTimeRef = useRef<number>(0);
   const playingRef = useRef(false);
-  const prevMinimizedRef = useRef(true);
+  const mutedRef = useRef(true);
   const lastFrameRef = useRef(-1);
 
   useEffect(() => {
@@ -57,9 +61,9 @@ export function BadAppleWindow({ className }: { className?: string }) {
   // Before registration, defaultMinimized true => treat as minimized
   const isMinimized = state ? state.isMinimized : true;
 
-  // Fetch & decompress lazily on first expand — 2.2MB of frames (plus the
-  // audio) should not compete with first paint while the window sits
-  // minimized below the fold. Cached by browser/Vercel edge afterwards.
+  // Fetch & decompress on mount (window starts expanded and autoplays) —
+  // 2.2MB of frames, cached by browser/Vercel edge afterwards. If the user
+  // minimizes mid-load the run cancels and retries on next expand.
   const framesRequestedRef = useRef(false);
   const framesLoadedRef = useRef(false);
   useEffect(() => {
@@ -191,7 +195,12 @@ export function BadAppleWindow({ className }: { className?: string }) {
     };
     cancelAnimationFrame(rafRef.current);
     rafRef.current = requestAnimationFrame(tick);
-    if (audio) audio.play().catch(() => {});
+    if (audio) {
+      // Muted needs to be on the element itself when play() is called for
+      // the autoplay to be allowed; state alone (React prop) isn't reliable.
+      audio.muted = mutedRef.current;
+      audio.play().catch(() => {});
+    }
   }, [frames, renderAt]);
 
   const pause = useCallback(() => {
@@ -205,19 +214,39 @@ export function BadAppleWindow({ className }: { className?: string }) {
     else start();
   }, [start, pause]);
 
-  // Auto-play only on transition from minimised -> expanded
+  // Auto-play as soon as frames are available while expanded — on first
+  // load (window starts expanded now) and on every re-expand. No click needed.
   useEffect(() => {
-    const wasMinimized = prevMinimizedRef.current;
-    prevMinimizedRef.current = isMinimized;
     if (isClosed || isMinimized) {
       pause();
       return;
     }
-    if (wasMinimized && !isMinimized && frames?.length && !playingRef.current) {
+    if (frames?.length && !playingRef.current) {
       const id = setTimeout(() => start(), 220);
       return () => clearTimeout(id);
     }
   }, [isMinimized, isClosed, frames, start, pause]);
+
+  // Keep the audio element's muted flag in sync with state (React's muted
+  // prop alone doesn't reliably apply), and unmute on the first interaction
+  // anywhere so the soundtrack joins the already-playing animation in sync.
+  useEffect(() => {
+    mutedRef.current = muted;
+    if (audioRef.current) audioRef.current.muted = muted;
+  }, [muted, frames]);
+
+  useEffect(() => {
+    if (!muted) return;
+    const unmute = () => {
+      if (playingRef.current) setMuted(false);
+    };
+    window.addEventListener("pointerdown", unmute);
+    window.addEventListener("keydown", unmute);
+    return () => {
+      window.removeEventListener("pointerdown", unmute);
+      window.removeEventListener("keydown", unmute);
+    };
+  }, [muted]);
 
   // Audio event sync
   useEffect(() => {
@@ -275,7 +304,6 @@ export function BadAppleWindow({ className }: { className?: string }) {
       title={`user@${SITE_CONFIG.username}: ~/.secret — zsh`}
       shortTitle="∷"
       nerdIcon="󰊠"
-      defaultMinimized
       headerClickableWhenMinimized
       headerTitle={
         <>
@@ -296,6 +324,7 @@ export function BadAppleWindow({ className }: { className?: string }) {
           <span className="hidden sm:flex items-center gap-1.5 text-[9px] text-[var(--th-text-dim)]/70 shrink-0">
             <span className={`size-1.5 rounded-full ${playing ? "bg-[var(--th-green)] animate-pulse" : "bg-[var(--th-border-subtle)]"}`} />
             <span className="tabular-nums">{playing ? "●" : "○"}</span>
+            {muted && playing && <span>muted · click for sound</span>}
           </span>
         )
       }
@@ -370,7 +399,7 @@ export function BadAppleWindow({ className }: { className?: string }) {
               className="absolute inset-0 w-full h-full bg-transparent border-0 cursor-pointer"
               aria-label={playing ? "Pause" : "Play"}
             />
-            <audio ref={audioRef} preload="none" className="hidden">
+            <audio ref={audioRef} preload="none" playsInline muted className="hidden">
               <source src="/bad_apple/bad_apple.mp3" type="audio/mpeg" />
             </audio>
 
