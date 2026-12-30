@@ -337,9 +337,10 @@ export async function SteamWindowServer() {
       nerdIcon={"\uED29"}
       headerTitle={
         <>
-          <span className="text-[var(--th-green)] font-bold hidden sm:inline">
-            <span aria-hidden>{"\uED29"}</span> steam
+          <span aria-hidden className="shrink-0 text-[0.9375rem] leading-none text-[var(--th-green)]">
+            {"\uED29"}
           </span>
+          <span className="text-[var(--th-green)] font-bold hidden sm:inline">steam</span>
           <span className="text-[var(--th-text-dim)] hidden sm:inline">·</span>
           <span className="text-[var(--th-accent)] font-semibold truncate">recently played games</span>
         </>
