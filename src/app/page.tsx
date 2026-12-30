@@ -162,16 +162,16 @@ export default function Home() {
               >
                 Vercel Analytics
               </a>{" "}
-              · deployed on Vercel, mirrored as a{" "}
+              · deployed on Vercel +{" "}
               <a
                 href="https://ego1s1.github.io"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-[var(--th-accent)] hover:text-[var(--th-cyan)] underline underline-offset-2"
               >
-                static export on GitHub Pages
+                GitHub Pages
               </a>{" "}
-              (rebuilt daily). Source on{" "}
+              (static, rebuilt daily). Source on{" "}
               <a
                 href={`${SITE_CONFIG.github}/landing`}
                 target="_blank"
@@ -181,12 +181,6 @@ export default function Home() {
                 GitHub
               </a>
               .
-            </p>
-            <p>
-              Live data, cached in layers: Steam stats come from the Steam Web API (revalidated every 5 minutes,
-              profile-page scrape as keyless fallback) with favourite screenshots frozen as local assets; the GitHub
-              graph sits behind a 6-hour CDN/Data Cache and paints instantly from a localStorage snapshot, refreshing
-              in the background.
             </p>
             <p className="text-[10px] text-[var(--th-text-dim)]">
               <span className="text-[var(--th-cyan)]">❯</span> bun run build · next-view-transitions · rehype-sanitize · zod · sharp
