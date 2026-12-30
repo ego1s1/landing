@@ -1,7 +1,14 @@
+export interface SteamScreenshot {
+  url: string;
+  link?: string;
+  caption?: string;
+}
+
 export interface SteamGame {
   appid: number;
   name: string;
   capsuleUrl: string;
+  screenshots?: SteamScreenshot[];
   playtimeForeverMinutes: number | null;
   playtime2WeeksMinutes: number;
   lastPlayed?: string;
