@@ -46,14 +46,15 @@ export function ThemeSwitcher() {
         </span>
       </button>
 
-      {/* Expandable theme grid */}
+      {/* Expandable theme grid — viewport-capped and internally scrollable:
+          the single-column mobile list is taller than any fixed cap. */}
       <div
         className={cn(
           "overflow-hidden transition-[max-height,opacity] duration-300 ease-out motion-reduce:transition-none",
-          expanded ? "max-h-[400px] opacity-100" : "max-h-0 opacity-0"
+          expanded ? "max-h-[min(600px,calc(100dvh-8rem))] opacity-100" : "max-h-0 opacity-0"
         )}
       >
-        <div className="border border-t-0 border-[var(--th-border,#414868)] bg-[var(--th-surface,#1f2335)] p-3 grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+        <div className="max-h-[inherit] overflow-y-auto overscroll-contain border border-t-0 border-[var(--th-border,#414868)] bg-[var(--th-surface,#1f2335)] p-3 grid grid-cols-1 sm:grid-cols-2 gap-1.5">
           {THEMES.map((t) => {
             const isActive = t.id === theme.id;
             return (
