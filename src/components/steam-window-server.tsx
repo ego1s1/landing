@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Image from "next/image";
 import { Gamepad2 } from "lucide-react";
 import { WindowShell } from "@/components/ui/window-shell";
@@ -300,35 +301,62 @@ function RecentGameCard({ game }: { game: SteamGame }) {
   );
 }
 
-export function SteamWindowSkeleton() {
+function SteamWindowSkeletonContent() {
   return (
-    <div className="w-full overflow-hidden rounded-[4px] border border-[var(--th-border)] bg-[var(--th-surface)] font-mono shadow-[3px_3px_0px_var(--th-shadow)]">
-      <div className="flex items-center gap-2 border-b border-[var(--th-border-subtle)]/20 bg-[var(--th-surface-alt)] px-2.5 py-1.5 text-xs select-none">
-        <span className="flex items-center gap-1.5">
-          <span className="size-3 rounded-full bg-[var(--th-red)]/60" />
-          <span className="size-3 rounded-full bg-[var(--th-yellow)]/60" />
-          <span className="size-3 rounded-full bg-[var(--th-green)]/60" />
-        </span>
-        <span className="font-semibold text-[var(--th-accent)]">steam — recently played</span>
-      </div>
-      <div className="flex flex-col gap-3 bg-[var(--th-bg)] p-4 animate-pulse">
-        {Array.from({ length: 3 }).map((_, i) => (
-          <div key={i} className="flex gap-3">
-            <div className="h-[52px] w-[110px] shrink-0 rounded bg-[var(--th-surface-alt)]/60" />
-            <div className="flex-1 space-y-2 py-1">
-              <div className="h-3 w-2/5 rounded bg-[var(--th-surface-alt)]/60" />
-              <div className="h-2 w-3/5 rounded bg-[var(--th-surface-alt)]/40" />
-            </div>
+    <div className="flex flex-col gap-3 bg-[var(--th-bg)] p-4 animate-pulse" aria-hidden>
+      {Array.from({ length: 3 }).map((_, i) => (
+        <div key={i} className="flex gap-3">
+          <div className="h-[52px] w-[110px] shrink-0 rounded bg-[var(--th-surface-alt)]/60" />
+          <div className="flex-1 space-y-2 py-1">
+            <div className="h-3 w-2/5 rounded bg-[var(--th-surface-alt)]/60" />
+            <div className="h-2 w-3/5 rounded bg-[var(--th-surface-alt)]/40" />
           </div>
-        ))}
-      </div>
+        </div>
+      ))}
     </div>
   );
 }
 
-export async function SteamWindowServer() {
+async function SteamWindowContent() {
   const data = await getSteamData();
 
+  if (data.status !== "ok") {
+    return (
+      <div className="px-4 py-4 text-[0.6875rem] leading-5 text-[var(--th-text-muted)]">
+        {data.status === "unconfigured" ? (
+          <>
+            <p className="mb-1 font-bold text-[var(--th-yellow)]">Steam profile not configured</p>
+            <p>
+              Set <code className="rounded bg-[var(--th-surface)] px-1 text-[var(--th-cyan)]">STEAM_ID</code> to a
+              17-digit SteamID64 in the environment. Optionally set{" "}
+              <code className="rounded bg-[var(--th-surface)] px-1 text-[var(--th-cyan)]">STEAM_API_KEY</code> (free at
+              steamcommunity.com/dev/apikey) for last-2-weeks playtime.
+            </p>
+          </>
+        ) : (
+          <p>Steam is unreachable right now. The games will be back once the API answers again.</p>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <>
+      {data.profile && <SteamProfileStrip profile={data.profile} topGames={data.topGames} gamesOwned={data.gamesOwned} />}
+      {data.favourite && <FavouriteCard game={data.favourite} />}
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-px bg-[var(--th-border-subtle)]/15 sm:grid-cols-2">
+        {data.games.map((game) => (
+          <RecentGameCard key={game.appid} game={game} />
+        ))}
+      </div>
+    </>
+  );
+}
+
+// The shell renders (and animates in) immediately on page load; only the
+// Steam data inside streams in behind Suspense, so the entrance animation
+// never waits on the API result.
+export function SteamWindowServer() {
   return (
     <WindowShell
       id="steam"
@@ -355,33 +383,9 @@ export async function SteamWindowServer() {
       expandedMaxHeight="max-h-[1600px]"
     >
       <div className="divide-y divide-[var(--th-border-subtle)]/15 bg-[var(--th-bg)] font-mono">
-        {data.status === "ok" ? (
-          <>
-            {data.profile && <SteamProfileStrip profile={data.profile} topGames={data.topGames} gamesOwned={data.gamesOwned} />}
-            {data.favourite && <FavouriteCard game={data.favourite} />}
-            <div className="grid grid-cols-[minmax(0,1fr)] gap-px bg-[var(--th-border-subtle)]/15 sm:grid-cols-2">
-              {data.games.map((game) => (
-                <RecentGameCard key={game.appid} game={game} />
-              ))}
-            </div>
-          </>
-        ) : (
-          <div className="px-4 py-4 text-[0.6875rem] leading-5 text-[var(--th-text-muted)]">
-            {data.status === "unconfigured" ? (
-              <>
-                <p className="mb-1 font-bold text-[var(--th-yellow)]">Steam profile not configured</p>
-                <p>
-                  Set <code className="rounded bg-[var(--th-surface)] px-1 text-[var(--th-cyan)]">STEAM_ID</code> to a
-                  17-digit SteamID64 in the environment. Optionally set{" "}
-                  <code className="rounded bg-[var(--th-surface)] px-1 text-[var(--th-cyan)]">STEAM_API_KEY</code> (free at
-                  steamcommunity.com/dev/apikey) for last-2-weeks playtime.
-                </p>
-              </>
-            ) : (
-              <p>Steam is unreachable right now. The games will be back once the API answers again.</p>
-            )}
-          </div>
-        )}
+        <Suspense fallback={<SteamWindowSkeletonContent />}>
+          <SteamWindowContent />
+        </Suspense>
       </div>
     </WindowShell>
   );

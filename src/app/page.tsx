@@ -5,7 +5,7 @@ import type { WebPage, WithContext } from "schema-dts";
 import { Info } from "lucide-react";
 import { TechStack } from "@/components/tech-stack";
 import { ProjectShowcase } from "@/components/project-showcase";
-import { SteamWindowServer, SteamWindowSkeleton } from "@/components/steam-window-server";
+import { SteamWindowServer } from "@/components/steam-window-server";
 import AboutMeSection from "@/components/about-me-section";
 import WorkExperienceSection from "@/components/work-experience-section";
 import { Card } from "@/components/ui/card";
@@ -88,9 +88,7 @@ export default function Home() {
             <WorkExperienceSection />
           </section>
 
-          <Suspense fallback={<SteamWindowSkeleton />}>
-            <SteamWindowServer />
-          </Suspense>
+          <SteamWindowServer />
 
           <Card
             id="about-site"

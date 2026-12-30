@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import type { ReactNode } from "react";
-import { useWindowContext } from "@/components/window-context";
+import { useWindowContext, WINDOW_IDS } from "@/components/window-context";
 import type { WindowId } from "@/components/window-context";
 import { TrafficLights } from "@/components/ui/traffic-lights";
 import { cn } from "@/lib/utils";
@@ -48,6 +48,28 @@ export function WindowShell({
 }: WindowShellProps) {
   const { windows, registerWindow, restoreWindow } = useWindowContext();
   const sectionRef = useRef<HTMLElement>(null);
+
+  // Entrance animation plays once on mount (staggered by window order) —
+  // never scroll-triggered, so windows are already settled by the time
+  // they are scrolled into view.
+  const playEntrance = useCallback((delay: number, rise: number, duration: number) => {
+    const el = sectionRef.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    el.animate(
+      [
+        { opacity: 0, transform: `translateY(${rise}px)` },
+        { opacity: 1, transform: "translateY(0)" },
+      ],
+      { duration, delay, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "backwards" },
+    );
+  }, []);
+
+  const staggerIndex = Math.max(0, WINDOW_IDS.indexOf(id));
+
+  useEffect(() => {
+    playEntrance(staggerIndex * 90, 14, 550);
+  }, [playEntrance, staggerIndex]);
 
   useEffect(() => {
     registerWindow(
